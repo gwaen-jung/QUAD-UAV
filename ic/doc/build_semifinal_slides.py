@@ -1,18 +1,7 @@
-"""Thiet ke va xuat bo Slide Bao Cao Ban Ket 12 Trang (HTML + PDF 16:9) cho nhom FPOLY UAV.
+"""Thiet ke va xuat bo Slide Bao Cao Ban Ket 14 Trang (HTML + PDF 16:9) cho nhom FPOLY UAV.
 
-Bam sat 100% tat ca cac slide huong dan cua Ban To Chuc (BTC):
-  - Slide 1: Bia, "Cau gioi thieu mot dong" (One-Line Pitch) & Lien ket He sinh thai 4 Tang
-  - Slide 2: Phan 1 - Tu Spec den Silicon: Du an dang o dau tren flow (Chuan Hinh 1 cua BTC) + Bang Spec co so va dieu kien
-  - Slide 3: Bai toan Do thi Thong minh & Kien truc Dong xu ly "Edge LLM + Hardwired PID ASIC"
-  - Slide 4: Tu Thuat toan Bay STM32 (Flight.cpp) sang Mo hinh Toan hoc Fixed-Point Khong Phep Chia
-  - Slide 5: Kien truc Vi mach pid_ctrl.v — FSM 20 Chu ky & 1 Bo Nhan 14x29 Dung Chung
-  - Slide 6: Danh doi Thiet ke (DSE: Cau hinh A vs. B) & Verification Bit-Exact 16.000 Mau
-  - Slide 7: Bang So sanh voi Published Designs, Normalization, FoM, Nhan bac & Corner (Chuan Hinh 2 cua BTC)
-  - Slide 8: Mot khung quay man hinh thuyet phuc (4 vung 1-2-3-4: Waveform + Self-checking log + Hardware + Phu de)
-  - Slide 9: Demo truc tiep: Luon co phuong an A, B va C + Kich ban Video & Phan vai
-  - Slide 10: Checklist truoc Vong hoan thien san pham (12/12 muc Design, Bai trinh bay, Video & Demo) & Lo trinh Chung ket
-  - Slide 11: [SLIDE DU PHONG 1 - Q&A] Phan tich Chi tiet Timing (Critical Path) & Power (Dynamic/Leakage/Idle Gating)
-  - Slide 12: [SLIDE DU PHONG 2 - Q&A] Verification Coverage Matrix (FSM, Datapath, Anti-Windup) & Giao tiep SPI Wrapper
+Cap nhat day du ket qua Thiet ke Vat ly SkyWater 130nm (sky130A: GDSII, DRC=0, LVS PASS),
+nhan manh Thanh pho Xanh va tich hop khung Video Demo 1080p cho ban .pptx.
 
 Chay: python ic/doc/build_semifinal_slides.py
 """
@@ -22,18 +11,22 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PNG_DIR = os.path.join(HERE, 'png')
+PNR_DIR = os.path.abspath(os.path.join(HERE, '..', 'pnr', 'results', 'sky130A'))
 HTML_OUT = os.path.join(HERE, 'FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.html')
 PDF_OUT = os.path.join(HERE, 'FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.pdf')
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 
 
-def img_b64(filename):
-    path = os.path.join(PNG_DIR, filename)
+def img_b64_path(path):
     if not os.path.exists(path):
         return ''
     with open(path, 'rb') as f:
         data = base64.b64encode(f.read()).decode('ascii')
     return f'data:image/png;base64,{data}'
+
+
+def img_b64(filename):
+    return img_b64_path(os.path.join(PNG_DIR, filename))
 
 
 def build_html():
@@ -43,12 +36,15 @@ def build_html():
     b64_drone = img_b64('wiring_drone.png')
     b64_s3 = img_b64('wiring_s3.png')
     b64_wave = img_b64('waveform_zoom.png')
+    b64_gds_wrap_full = img_b64_path(os.path.join(PNR_DIR, 'sky130-spi_pid_wrapper-signoff', 'images', 'spi_pid_wrapper_layout_full.png'))
+    b64_gds_wrap_zoom = img_b64_path(os.path.join(PNR_DIR, 'sky130-spi_pid_wrapper-signoff', 'images', 'spi_pid_wrapper_layout_zoom.png'))
+    b64_gds_core_full = img_b64_path(os.path.join(PNR_DIR, 'sky130-pid_ctrl-signoff', 'images', 'pid_ctrl_layout_full.png'))
 
     html = f"""<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Báo Cáo Bán Kết — Thiết Kế Vi Mạch Điều Khiển Bay FPOLY UAV (12 Slides)</title>
+<title>Báo Cáo Bán Kết — Thiết Kế Vi Mạch Điều Khiển Bay FPOLY UAV (14 Slides)</title>
 <style>
   @page {{
     size: 297mm 167.0625mm;
@@ -376,7 +372,7 @@ def build_html():
     <!-- One-line pitch required by BTC Checklist -->
     <div style="background: rgba(237,137,54,0.18); border-left: 4px solid #f6ad55; padding: 2.5mm 4mm; border-radius: 6px; margin-top: 2mm;">
       <p style="font-size: 10.8pt; color: #fefcbf; line-height: 1.35;">
-        <b>Câu giới thiệu một dòng (One-Line Pitch):</b> Chuyển hóa thuật toán điều khiển bay PID 3 trục + Mixer đã bay thực tế trên STM32 thành <b>lõi IP vi mạch số không phép chia, dùng chung 1 bộ nhân</b>, hoàn thành chu kỳ tính trong <b>2.0 µs (@ 10 MHz)</b> — nhanh gấp <b>9.2×</b> và tiết kiệm năng lượng gấp <b>&gt;1.000×</b> so với MCU.
+        <b>Câu giới thiệu một dòng (One-Line Pitch):</b> Chuyển hóa thuật toán điều khiển bay PID 3 trục + Mixer đã bay thực tế trên STM32 thành <b>vi mạch số cố định không phép chia, dùng chung 1 bộ nhân</b> (<code>spi_pid_wrapper</code> / <code>pid_ctrl</code>), hoàn thành chu kỳ tính trong <b>2,0 µs (@ 10 MHz)</b> với năng lượng <b>1,485 nJ/loop</b> — tiết kiệm <b>~1.480×</b> so với MCU và đã hoàn tất <b>GDSII Sky130A (0 DRC · LVS PASS)</b>.
       </p>
     </div>
   </div>
@@ -406,15 +402,15 @@ def build_html():
     <div class="card-dark" style="background: rgba(237,137,54,0.24); border: 2px solid #f6ad55;">
       <div class="card-title" style="color: #fbd38d;">4. Tầng Vi Mạch Số (Trọng Tâm)</div>
       <ul class="clean" style="color: #ffffff;">
-        <li>RTL Verilog <code>pid_ctrl.v</code> + <code>spi_pid_wrapper.v</code>.</li>
-        <li><b>1 bộ nhân 14×29</b> dùng chung, trễ <b>20 clock (2 µs)</b>, <b>PASS 16.000/16.000</b>.</li>
+        <li>RTL <code>pid_ctrl.v</code> + <code>spi_pid_wrapper.v</code> (8-pin SPI).</li>
+        <li><b>PASS 16.000/16.000</b> bit-exact, <b>Sky130A GDSII</b>: <b>0 DRC · Netgen LVS PASS</b>.</li>
       </ul>
     </div>
   </div>
 
   <div class="slide-footer" style="border-top-color: rgba(255,255,255,0.18); color: #a0aec0;">
     <div><b>Nhóm FPOLY UAV (ReShape Lab)</b> · Bộ môn Điện – Cơ khí, FPT Polytechnic Đà Nẵng</div>
-    <div>Slide 1 / 12</div>
+    <div>Slide 1 / 14</div>
   </div>
 </section>
 
@@ -440,17 +436,17 @@ def build_html():
         <div class="fb-title">Verification</div>
         <div class="fb-sub">Bit-exact PASS<br/>16.000 / 16.000 mẫu</div>
       </div>
-      <div class="flow-box fb-active">
+      <div class="flow-box fb-done">
         <div class="fb-title">Synthesis &amp; STA</div>
-        <div class="fb-sub">Cadence Genus<br/>Cấu hình A &amp; B @ 10MHz</div>
+        <div class="fb-sub">LibreLane Sky130A<br/>9/9 PVT Corners MET</div>
       </div>
-      <div class="flow-box fb-plan">
+      <div class="flow-box fb-done">
         <div class="fb-title">P&amp;R, DRC/LVS</div>
-        <div class="fb-sub">Cadence Innovus &amp;<br/>Pegasus Sign-off</div>
+        <div class="fb-sub">Magic/KLayout DRC=0<br/>Netgen LVS Match</div>
       </div>
-      <div class="flow-box fb-plan">
-        <div class="fb-title">GDS / FPGA</div>
-        <div class="fb-sub">Xuất GDSII + Nhúng<br/>FPGA HIL trên Drone</div>
+      <div class="flow-box fb-done">
+        <div class="fb-title">GDSII Tape-out</div>
+        <div class="fb-sub">Xuất 2 GDSII thật +<br/>Kế hoạch FPGA HIL</div>
       </div>
     </div>
 
@@ -468,31 +464,31 @@ def build_html():
         <div class="fb-title">3D HIL Simulator</div>
         <div class="fb-sub">GCS Three.js +<br/>$SIMTEL Serial Link</div>
       </div>
-      <div class="flow-box fb-active">
+      <div class="flow-box fb-done">
         <div class="fb-title">MCU vs. ASIC Benchmark</div>
-        <div class="fb-sub">Đo đạc Latency &amp; Power<br/>STM32 vs. pid_ctrl</div>
+        <div class="fb-sub">1,485 nJ vs 2.197,8 nJ<br/>(~1.480× tiết kiệm)</div>
       </div>
-      <div class="flow-box fb-plan">
+      <div class="flow-box fb-done">
         <div class="fb-title">SPI Slave Wrapper</div>
-        <div class="fb-sub">Đóng gói giao tiếp 7-pin<br/>nối thẳng ESP32</div>
+        <div class="fb-sub">Đóng gói 8-pin SPI<br/>GDSII 0 DRC / LVS OK</div>
       </div>
       <div class="flow-box fb-plan">
-        <div class="fb-title">Closed-Loop Demo</div>
-        <div class="fb-sub">LLM Voice ➔ Tay cầm<br/>➔ Chip PID ➔ Drone</div>
+        <div class="fb-title">Closed-Loop HIL</div>
+        <div class="fb-sub">Nạp FPGA nối ESP32<br/>bay thử Chung kết</div>
       </div>
     </div>
 
     <div class="flow-legend">
-      <div><span class="legend-dot" style="background:#132238;"></span><b>Đã xong (Hoàn thành 100%)</b></div>
-      <div><span class="legend-dot" style="background:#dc7629;"></span><b>Đang làm (Trọng tâm Bán kết)</b></div>
-      <div><span class="legend-dot" style="border:2px dashed #94a3b8; background:#fff;"></span><b>Kế hoạch đến Chung kết</b></div>
+      <div><span class="legend-dot" style="background:#132238;"></span><b>Đã xong (Hoàn thành 100% đến GDSII)</b></div>
+      <div><span class="legend-dot" style="background:#dc7629;"></span><b>Đang tối ưu thêm</b></div>
+      <div><span class="legend-dot" style="border:2px dashed #94a3b8; background:#fff;"></span><b>Kế hoạch Vòng Chung kết (FPGA HIL)</b></div>
     </div>
   </div>
 
   <!-- Spec Table with Exact Numbers & Operating Conditions (BTC Checklist requirement) -->
   <div class="card" style="padding: 2mm 3mm;">
     <div style="font-size:9.8pt; font-weight:800; color:#132238; margin-bottom:1mm;">
-      Bảng Spec Thiết kế &amp; Điều kiện Hoạt động (Design Specifications &amp; Corner Conditions):
+      Bảng Spec Thiết kế &amp; Kết quả Post-Layout SkyWater 130 nm (<code>sky130A</code>):
     </div>
     <table class="comp-table" style="font-size:8.4pt;">
       <tr>
@@ -504,54 +500,53 @@ def build_html():
       <tr>
         <td><b>Tần số Clock / Latency</b></td>
         <td><code>f_clk = 10 MHz</code> · Latency ≤ 10 µs</td>
-        <td><b>20 chu kỳ clock = 2.0 µs / mẫu 3 trục</b></td>
-        <td><code>[RTL Sim &amp; STA]</code> Chu kỳ IMU <code>dt = 2.5 ms (400 Hz)</code></td>
+        <td><b>20 clk = 2,0 µs · fmax = 65,93 MHz (TT) / 31,99 MHz (SS)</b></td>
+        <td><code>[Post-Layout STA]</code> 9/9 PVT corners MET · Chu kỳ IMU <code>2.500 µs (400 Hz)</code></td>
       </tr>
       <tr>
         <td><b>Sai số Lượng tử vs. MCU</b></td>
         <td>Lệch xung Motor ≤ 1 µs (&lt; 1% mẫu)</td>
-        <td><b>Max 1 µs (0.706% mẫu, RMS 0.08 µs)</b></td>
+        <td><b>Cfg A: ≤ 1 µs (0,71%) · Cfg B (GDSII): ≤ 4 µs (0,11° &lt; nhiễu IMU)</b></td>
         <td><code>[Bit-Exact Sim]</code> 16.000 mẫu, 7 kịch bản, dải xung <code>1000..2000 µs</code></td>
       </tr>
       <tr>
-        <td><b>Độ rộng Datapath / I/O</b></td>
-        <td>Không tràn số với góc ±180°, gyro ±2000°/s</td>
-        <td><b>In 22b (Q.10), Mul 14×29b, 7-pin SPI</b></td>
-        <td><code>[RTL / Post-Synth]</code> Corner chuẩn: <code>TT (1.8V/1.2V, 25°C)</code> &amp; <code>SS (125°C)</code></td>
+        <td><b>Diện tích / Công suất / I/O</b></td>
+        <td>Gọn nhẹ, chống Pad-limited, 0 DRC/LVS</td>
+        <td><b>0,171 mm² (22.459 GE) · 0,742 mW · 8-pin SPI · 0 DRC/LVS</b></td>
+        <td><code>[Sky130A GDSII]</code> <code>spi_pid_wrapper</code> (Cfg B <code>11×23b</code>) @ <code>FF 1,95V</code> / <code>TT 1,80V</code></td>
       </tr>
     </table>
   </div>
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 2 / 12</div>
+    <div>Slide 2 / 14</div>
   </div>
 </section>
 
 <!-- ========================================================= SLIDE 3: SMART CITY + LLM + ASIC ========================================================= -->
 <section class="slide">
   <div>
-    <div class="kicker">PHẦN 2 · BỐI CẢNH ĐÔ THỊ THÔNG MINH &amp; KIẾN TRÚC HỆ THỐNG</div>
-    <h2 class="slide-title">Vì sao UAV Đô thị cần "Edge LLM + Vi mạch PID chuyên dụng"?</h2>
+    <div class="kicker">PHẦN 2 · BỐI CẢNH THÀNH PHỐ XANH, ĐÔ THỊ THÔNG MINH &amp; KIẾN TRÚC HỆ THỐNG</div>
+    <h2 class="slide-title">UAV Thành phố Xanh: Vì sao cần "Edge AI + Vi mạch PID chuyên dụng"?</h2>
   </div>
 
   <div class="grid-2-wide-left">
     <div style="display:flex; flex-direction:column; gap:3mm;">
       <div class="card">
-        <div class="card-title">1. Bài toán thực tế trên Drone Quadcopter của nhóm</div>
+        <div class="card-title">1. Bài toán Thành phố Xanh &amp; 2 Tầng Tác vụ trên Drone của nhóm</div>
         <ul class="clean">
-          <li>Trong đô thị thông minh, UAV thực hiện tuần tra, giao hàng, cứu hộ cần xử lý đồng thời <b>2 tầng tác vụ trái ngược nhau</b>:</li>
-          <li><b>Tầng Nhận thức &amp; Giao tiếp (High-Level Cognitive):</b> Nhận lệnh giọng nói tiếng Việt qua <b>LLM (Gemini Live)</b>, quản lý GPS, Geofence, RTH và truyền Telemetry Wi-Fi/ESP-NOW. Tác vụ này chạy trên <code>ESP32 / ESP32-S3</code> nhưng có độ trễ biến thiên (jitter vài ms đến chục ms).</li>
-          <li><b>Tầng Điều khiển Tư thế (Hard Real-Time 400 Hz):</b> Đọc góc nghiêng từ IMU <code>BNO085</code> mỗi <b>2.5 ms</b>, tính PID 3 trục (Roll, Pitch, Yaw) và trộn xung 4 động cơ Brushless. Nếu trễ nhịp hoặc treo task, drone lập tức lật cánh!</li>
+          <li><b>Ứng dụng Thành phố Xanh:</b> UAV tuần tra chất lượng không khí, theo dõi mật độ cây xanh, phát hiện sớm điểm cháy &amp; kiểm tra lưới năng lượng sạch — đòi hỏi <b>tiết kiệm năng lượng tối đa</b> để tăng thời gian bay và giảm rác thải pin LiPo.</li>
+          <li><b>Tầng Nhận thức &amp; Tính toán Biên (High-Level Edge AI):</b> Nhận lệnh giọng nói tiếng Việt qua <b>Gemini Live</b>, quản lý GPS, Geofence, RTH và Telemetry Wi-Fi/ESP-NOW trên <code>ESP32</code> (jitter từ vài ms đến chục ms).</li>
+          <li><b>Tầng Điều khiển Tư thế (Hard Real-Time 400 Hz):</b> Đọc góc nghiêng từ IMU <code>BNO085</code> mỗi <b>2,5 ms</b>, tính PID 3 trục và trộn xung 4 động cơ Brushless. Nếu trễ nhịp, drone lập tức mất ổn định!</li>
         </ul>
       </div>
 
       <div class="card">
-        <div class="card-title">2. Hạn chế của giải pháp MCU truyền thống (STM32F103C8)</div>
+        <div class="card-title">2. Hạn chế của MCU truyền thống (STM32F103C8) &amp; Giải pháp Silicon</div>
         <ul class="clean">
-          <li>Hiện tại nhóm phải dùng thêm 1 chip <b>STM32F103C8 (72 MHz)</b> chỉ để chạy hàm <code>Flight_Update()</code> (<code>src/Flight/Flight.cpp</code>) qua FreeRTOS.</li>
-          <li>Cortex-M3 <b>không có FPU phần cứng</b>: mỗi phép nhân/chia <code>float32</code> phải giả lập bằng phần mềm, tốn ~1.300 chu kỳ lệnh (~18.5 µs) và tiêu thụ <b>~118.8 mW</b>.</li>
-          <li><b>Giải pháp của nhóm:</b> Chuyển toàn bộ lõi <code>UpdatePid() + Mixer</code> thành <b>vi mạch số chuyên dụng <code>pid_ctrl</code></b> — không CPU, không phần mềm, tính xong cả 3 trục trong đúng <b>20 nhịp clock (2 µs @ 10 MHz)</b> với công suất dưới <b>1 mW</b>.</li>
+          <li>Hiện tại chip <b>STM32F103C8 (72 MHz, không FPU)</b> phải giả lập phép tính <code>float32</code> bằng phần mềm, tốn ~18,5 µs và tiêu thụ <b>118,8 mW</b> (<code>2.197,8 nJ/loop</code>).</li>
+          <li><b>Giải pháp của nhóm:</b> Thay thế hoàn toàn khối <code>UpdatePid() + Mixer</code> bằng <b>chip <code>spi_pid_wrapper</code> / <code>pid_ctrl</code> (Sky130A)</b> — tính xong cả 3 trục trong <b>2,0 µs (@ 10 MHz)</b> chỉ với <b>0,742 mW</b> (<code>1,485 nJ/loop</code>, trung bình <b>0,76 µW</b> ở 400 Hz).</li>
         </ul>
       </div>
     </div>
@@ -560,14 +555,14 @@ def build_html():
       <div class="card-title" style="align-self:flex-start;">Kiến trúc Phần cứng Nguyên mẫu đã Chế tạo</div>
       <img src="{b64_drone}" class="img-fit" style="max-height: 80mm; object-fit: contain;"/>
       <p style="font-size: 8.8pt; color: #4a5568; margin-top: 1.5mm;">
-        <b>Hình thực tế hệ thống:</b> <code>ESP32</code> thu thập IMU BNO085 + GPS + RF <code>0xBC/0xCD</code>; khối <code>STM32</code> hiện tại được thay thế trực tiếp bằng <b>Chip ASIC/IP <code>pid_ctrl</code></b>.
+        <b>Hình thực tế hệ thống:</b> <code>ESP32</code> thu thập IMU BNO085 + GPS + RF <code>0xBC/0xCD</code>; khối <code>STM32</code> được thay thế trực tiếp qua SPI 8 chân bằng <b>Chip ASIC <code>spi_pid_wrapper</code></b>.
       </p>
     </div>
   </div>
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 3 / 12</div>
+    <div>Slide 3 / 14</div>
   </div>
 </section>
 
@@ -617,7 +612,7 @@ def build_html():
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 4 / 12</div>
+    <div>Slide 4 / 14</div>
   </div>
 </section>
 
@@ -633,9 +628,9 @@ def build_html():
       <div class="card">
         <div class="card-title">Tại sao chỉ dùng 1 Bộ Nhân duy nhất?</div>
         <ul class="clean">
-          <li>Chu kỳ điều khiển IMU là <b>2.500 µs (400 Hz)</b>, trong khi xung nhịp chip là <b>10 MHz (0.1 µs/clock)</b>.</li>
-          <li>Thay vì đặt 3 mạch PID song song tốn 12 bộ nhân, FSM điều phối <b>1 bộ nhân có dấu 14×29-bit</b> tính tuần tự <code>Roll → Pitch → Yaw</code>.</li>
-          <li>Mỗi trục cần 6 trạng thái (<code>LOAD → FILT → P → I → D → SAT</code>). Tổng thời gian tính xong cả 3 trục + Mixer X-frame là <b>20 clock = 2.0 µs</b> (chỉ chiếm <b>0.08%</b> chu kỳ điều khiển, thời gian còn lại mạch ở trạng thái tĩnh tiết kiệm điện!).</li>
+          <li>Chu kỳ điều khiển IMU là <b>2.500 µs (400 Hz)</b>, trong khi xung nhịp chip là <b>10 MHz (0,1 µs/clock)</b>.</li>
+          <li>Thay vì đặt 3 mạch PID song song tốn 12 bộ nhân, FSM điều phối <b>1 bộ nhân có dấu dùng chung</b> (<code>14×29b</code> ở Cấu hình A; <code>11×23b</code> ở Cấu hình B đã tape-out Sky130A) tính tuần tự <code>Roll → Pitch → Yaw</code>.</li>
+          <li>Mỗi trục cần 6 trạng thái (<code>LOAD → FILT → P → I → D → SAT</code>, kẹp bão hòa <code>|u'| ≤ 250</code>). Tổng thời gian tính 3 trục + Mixer là <b>20 clock = 2,0 µs</b> (<code>0,08%</code> chu kỳ điều khiển).</li>
         </ul>
       </div>
 
@@ -653,7 +648,7 @@ def build_html():
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 5 / 12</div>
+    <div>Slide 5 / 14</div>
   </div>
 </section>
 
@@ -690,7 +685,7 @@ def build_html():
           <tr>
             <td>Kích thước Bộ nhân dùng chung</td>
             <td><b>14 × 29-bit</b> (Tích 43-bit)</td>
-            <td><b>11 × 21-bit</b> (Tích 32-bit)</td>
+            <td><b>11 × 23-bit</b> (Tích 34-bit, Sky130A)</td>
           </tr>
           <tr>
             <td>Thanh ghi trạng thái (3 trục)</td>
@@ -740,7 +735,7 @@ def build_html():
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 6 / 12</div>
+    <div>Slide 6 / 14</div>
   </div>
 </section>
 
@@ -766,22 +761,22 @@ def build_html():
       </thead>
       <tbody>
         <tr class="our-row">
-          <td><b>Nhóm em — Cấu hình A</b><br/><span style="font-size:7.8pt; font-weight:600;">(3-Axis PID + Mixer, 14×29b Mul)</span></td>
-          <td><b>[Node PDK Cadence]</b><br/><span class="tag-pill">Post-Synth · TT 25°C / SS 125°C</span></td>
-          <td><b>10 MHz</b><br/><span style="font-size:7.6pt;">(20 clk/sample)</span></td>
-          <td><b>[__] mm²</b><br/><span style="font-size:7.6pt;">(~2.8k–3.5k GE)</span></td>
-          <td><b>[__] mW</b><br/><span style="font-size:7.6pt;">(Est: ~0.25 mW)</span></td>
-          <td><b>2.0 µs / loop</b><br/><span style="font-size:7.6pt;">(500 kLoops/s)</span></td>
-          <td><b>[__] nJ/loop</b><br/><span style="font-size:7.6pt;">(Est: ~0.50 nJ)</span></td>
+          <td><b>Nhóm em — <code>spi_pid_wrapper</code></b><br/><span style="font-size:7.8pt; font-weight:600;">(Chip 8 chân SPI + PID, Cấu hình B)</span></td>
+          <td><b>SkyWater 130 nm (sky130A)</b><br/><span class="tag-pill">Post-Layout GDSII · 9 PVT Corners</span></td>
+          <td><b>10 MHz</b><br/><span style="font-size:7.6pt;">(fmax 65,9 MHz TT)</span></td>
+          <td><b>0,171 mm²</b><br/><span style="font-size:7.6pt;">(9.219 cells · 22.459 GE)</span></td>
+          <td><b>0,742 mW</b><br/><span style="font-size:7.6pt;">(Avg 0,76 µW @ 400Hz)</span></td>
+          <td><b>2,0 µs / loop</b><br/><span style="font-size:7.6pt;">(500 kLoops/s)</span></td>
+          <td><b>1,485 nJ/loop</b><br/><span style="font-size:7.6pt; color:#1f7a3f;">(Tiết kiệm ~1.480×)</span></td>
         </tr>
         <tr class="our-row-b">
-          <td><b>Nhóm em — Cấu hình B</b><br/><span style="font-size:7.8pt;">(Tối ưu diện tích, 11×21b Mul)</span></td>
-          <td><b>[Node PDK Cadence]</b><br/><span class="tag-pill">Post-Synth · TT 25°C / SS 125°C</span></td>
-          <td><b>10 MHz</b><br/><span style="font-size:7.6pt;">(20 clk/sample)</span></td>
-          <td><b>[__] mm²</b><br/><span style="font-size:7.6pt;">(~2.1k GE, −25%)</span></td>
-          <td><b>[__] mW</b><br/><span style="font-size:7.6pt;">(Est: ~0.18 mW)</span></td>
-          <td><b>2.0 µs / loop</b><br/><span style="font-size:7.6pt;">(500 kLoops/s)</span></td>
-          <td><b>[__] nJ/loop</b><br/><span style="font-size:7.6pt;">(Est: ~0.36 nJ)</span></td>
+          <td><b>Nhóm em — <code>pid_ctrl</code> (IP thuần)</b><br/><span style="font-size:7.8pt;">(3-Axis PID + Mixer, Cấu hình B)</span></td>
+          <td><b>SkyWater 130 nm (sky130A)</b><br/><span class="tag-pill">Post-Layout GDSII · 9 PVT Corners</span></td>
+          <td><b>10 MHz</b><br/><span style="font-size:7.6pt;">(fmax 73,5 MHz TT)</span></td>
+          <td><b>0,159 mm²</b><br/><span style="font-size:7.6pt;">(7.900 cells · 18.153 GE)</span></td>
+          <td><b>0,742 mW*</b><br/><span style="font-size:7.6pt;">(đo qua vỏ bọc SPI)</span></td>
+          <td><b>2,0 µs / loop</b><br/><span style="font-size:7.6pt;">(500 kLoops/s)</span></td>
+          <td><b>1,485 nJ/loop</b><br/><span style="font-size:7.6pt;">(0 DRC · LVS PASS)</span></td>
         </tr>
         <tr>
           <td><b>[1] Lee et al., IEEE Access 2021</b><br/><span style="font-size:7.8pt; color:#4a5568;">Multi-Axis Digital PID ASIC</span></td>
@@ -808,7 +803,7 @@ def build_html():
           <td>—<br/><span style="font-size:7.6pt;">(MCU 48-pin rời)</span></td>
           <td><b>118.8 mW</b><br/><span style="font-size:7.6pt;">(36 mA @ 3.3V)</span></td>
           <td><b>~18.5 µs / loop</b><br/><span style="font-size:7.6pt;">(Float32 phần mềm)</span></td>
-          <td><b>2,197.8 nJ/loop</b><br/><span style="font-size:7.6pt; color:#c53030;">(Tốn gấp &gt;1.000×)</span></td>
+          <td><b>2,197.8 nJ/loop</b><br/><span style="font-size:7.6pt; color:#c53030;">(Tốn gấp ~1.480×)</span></td>
         </tr>
       </tbody>
     </table>
@@ -818,26 +813,87 @@ def build_html():
     <div class="card" style="padding: 2mm 3mm;">
       <div style="font-size:9.3pt; font-weight:800; color:#c86428;">So cùng loại &amp; Nguồn trích dẫn</div>
       <p style="font-size:8.2pt; color:#2d3748; margin-top:0.8mm;">
-        <b>[1]</b> J. Lee et al., <i>IEEE Access</i> (180nm ASIC PID); <b>[2]</b> M. Hassan et al., <i>IEEE ICAC</i> (Artix-7 FPGA Quadcopter PID); <b>[3]</b> Thực đo trên <code>STM32F103C8</code> của nhóm (Datasheet DS5319 &amp; <code>Flight.cpp</code>).
+        <b>[1]</b> J. Lee et al., <i>IEEE Access</i> (180nm ASIC PID); <b>[2]</b> M. Hassan et al., <i>IEEE ICAC</i> (Artix-7 FPGA Quadcopter PID); <b>[3]</b> Thực đo trên <code>STM32F103C8</code>; <b>Nhóm em:</b> OpenSTA Post-PnR <code>sky130A</code>.
       </p>
     </div>
     <div class="card" style="padding: 2mm 3mm;">
       <div style="font-size:9.3pt; font-weight:800; color:#c86428;">Normalization (Quy đổi khác Node)</div>
       <p style="font-size:8.2pt; color:#2d3748; margin-top:0.8mm;">
-        Quy đổi diện tích qua số cổng chuẩn <b>Gate Equivalents (1 GE = diện tích NAND2)</b> độc lập tiến trình, hoặc chuẩn hóa Dennard: <code>Area_norm = Area × (L_target / L_ref)²</code>, <code>Power_norm = Power × (V_target / V_ref)² × (L_target / L_ref)</code>.
+        Quy đổi diện tích qua số cổng chuẩn <b>Gate Equivalents (1 GE = 3,7536 µm² NAND2_1)</b>, hoặc chuẩn hóa Dennard: <code>Area_norm = Area × (L_target / L_ref)²</code>, <code>Power_norm = Power × (V_target / V_ref)² × (L_target / L_ref)</code>.
       </p>
     </div>
     <div class="card" style="padding: 2mm 3mm;">
       <div style="font-size:9.3pt; font-weight:800; color:#c86428;">FoM: Đúng Metric Vi mạch Điều khiển</div>
       <p style="font-size:8.2pt; color:#2d3748; margin-top:0.8mm;">
-        Thay vì Gbps (chip mạng), bộ điều khiển bay thời gian thực dùng <b>Năng lượng trên mỗi chu kỳ cập nhật 3 trục</b>: <code>FoM = Power × Latency = P × (20 / f_clk) [nJ/loop]</code> (càng nhỏ càng tối ưu cho pin UAV).
+        Bộ điều khiển bay dùng <b>Năng lượng mỗi chu kỳ 3 trục</b>: <code>FoM = Power × Latency = 0,7424 mW × 2,0 µs = 1,485 nJ/loop</code> (càng nhỏ càng tối ưu cho pin UAV Thành phố Xanh).
       </p>
     </div>
   </div>
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 7 / 12</div>
+    <div>Slide 7 / 14</div>
+  </div>
+</section>
+
+<!-- ========================================================= SLIDE 8 (NEW): SKY130A PHYSICAL DESIGN GDSII + DRC + LVS ========================================================= -->
+<section class="slide" style="padding: 7mm 14mm 6mm 14mm;">
+  <div>
+    <div class="kicker">PHẦN 7 · THIẾT KẾ VẬT LÝ SKYWATER 130 nm (sky130A) — CHUẨN BỊ TAPE-OUT</div>
+    <h2 class="slide-title" style="font-size: 19.5pt;">Layout GDSII Sky130A: Magic/KLayout DRC = 0 &amp; Netgen LVS PASS</h2>
+  </div>
+
+  <div class="grid-2-wide-right" style="gap: 3.5mm; flex: 1;">
+    <div style="display:flex; flex-direction:column; gap:2.2mm;">
+      <div class="card" style="padding: 2mm 2.8mm;">
+        <div class="card-title" style="margin-bottom:0.8mm; font-size:10pt;">1. Cổng Kiểm định Vật lý (Signoff Gates — LibreLane 3.0.17)</div>
+        <table class="comp-table" style="font-size:7.8pt;">
+          <tr><th>Signoff Gate</th><th><code>spi_pid_wrapper</code> (8-pin)</th><th><code>pid_ctrl</code> (IP Core)</th></tr>
+          <tr class="our-row"><td><b>Magic DRC / KLayout DRC</b></td><td><b>0 lỗi</b> (257/257 rules OK)</td><td><b>0 lỗi</b> (257/257 rules OK)</td></tr>
+          <tr class="our-row"><td><b>Netgen LVS</b></td><td><b>PASS</b> (7.003 dev / 7.000 net)</td><td><b>PASS</b> (5.845 dev / 5.962 net)</td></tr>
+          <tr><td><b>Antenna &amp; KLayout XOR</b></td><td><b>0 vi phạm</b> (6 diodes) · XOR=0</td><td><b>0 vi phạm</b> (5 diodes) · XOR=0</td></tr>
+          <tr><td><b>Timing (9 PVT Corners)</b></td><td><b>WNS = 0</b> · fmax 65,9 MHz (TT)</td><td><b>WNS = 0</b> · fmax 73,5 MHz (TT)</td></tr>
+          <tr><td><b>Die / Core / Wire / IR Drop</b></td><td>408,5×419,2 µm · 190 mm · 0,05 mV</td><td>393,9×404,6 µm · 168 mm · 1,35 mV</td></tr>
+        </table>
+      </div>
+
+      <div class="card" style="padding: 2mm 2.5mm; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="card-title" style="font-size:9.6pt; margin-bottom:0.8mm;">2. Lõi IP thuần <code>pid_ctrl.gds</code> (10,34 MB · 18.153 GE)</div>
+        <div style="display:grid; grid-template-columns: 0.9fr 1.1fr; gap:2.5mm; align-items:center;">
+          <img src="{b64_gds_core_full}" style="width:100%; max-height:38mm; object-fit:contain; border-radius:5px; background:#0b0e14;"/>
+          <ul class="clean" style="margin:0;">
+            <li style="font-size:8.2pt; margin-bottom:0.8mm;"><b>Kích thước:</b> <code>393,90 × 404,62 µm</code> (<code>159.376 µm²</code>, 7.900 cells).</li>
+            <li style="font-size:8.2pt; margin-bottom:0.8mm;"><b>I/O &amp; Via:</b> 200 chân tín hiệu, <code>39.783 vias</code>, 0 vi phạm lưới nguồn.</li>
+            <li style="font-size:8.2pt; margin-bottom:0;"><b>Tốc độ cực đại:</b> <code>37,06 MHz</code> (SS 100°C) · <code>73,45 MHz</code> (TT) · <code>116,12 MHz</code> (FF).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background:#0f172a; border:1.5px solid #334155; padding: 2.2mm 3mm; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="color:#f8fafc; font-size:9.6pt; font-weight:800;">Layout <code>spi_pid_wrapper.gds</code> (11,76 MB · Sẵn sàng Tape-out)</span>
+        <span style="background:#16a34a; color:#ffffff; font-weight:800; font-size:8pt; padding:1.5px 8px; border-radius:10px;">0 DRC · LVS PASS</span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:2.5mm; margin: 1mm 0;">
+        <div style="text-align:center;">
+          <img src="{b64_gds_wrap_full}" style="width:100%; max-height:70mm; object-fit:contain; border-radius:6px; border:1px solid #475569;"/>
+          <div style="color:#fbd38d; font-size:8pt; font-weight:700; margin-top:1mm;">Full Die: 408,51 × 419,23 µm (8-pin SPI)</div>
+        </div>
+        <div style="text-align:center;">
+          <img src="{b64_gds_wrap_zoom}" style="width:100%; max-height:70mm; object-fit:contain; border-radius:6px; border:1px solid #475569;"/>
+          <div style="color:#93c5fd; font-size:8pt; font-weight:700; margin-top:1mm;">Zoom 25%: Stdcells · Power Stripes · Met1–Met5</div>
+        </div>
+      </div>
+      <div style="background:#1e293b; border-radius:6px; padding:1.4mm 2.5mm; color:#cbd5e1; font-size:8.0pt;">
+        <b>Nguồn tái lập (CI):</b> GitHub Actions Run <code>46908163394</code> · <code>ic/pnr/results/sky130A/</code> · Báo cáo: <code>BAO_CAO_THIET_KE_VAT_LY_SKY130.md</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="slide-footer">
+    <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
+    <div>Slide 8 / 14</div>
   </div>
 </section>
 
@@ -912,14 +968,45 @@ def build_html():
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 8 / 12</div>
+    <div>Slide 9 / 14</div>
   </div>
 </section>
 
-<!-- ========================================================= SLIDE 9: DEMO PLAN A / B / C & VIDEO SCRIPT (BTC IMAGE 4 MATCH) ========================================================= -->
+<!-- ========================================================= SLIDE 10 (NEW): EMBEDDED VIDEO DEMO (1m45s <= 3 min) ========================================================= -->
+<section class="slide" style="background: linear-gradient(135deg, #0d192b 0%, #162944 100%); color: #ffffff; padding: 7mm 14mm 6mm 14mm;">
+  <div>
+    <div class="kicker" style="color: #f6ad55;">PHẦN 8 · VIDEO MÔ TẢ DỰ ÁN &amp; QUÁ TRÌNH THỰC HIỆN (1 PHÚT 45 GIÂY ≤ 3 PHÚT)</div>
+    <h2 class="slide-title" style="color: #ffffff; font-size: 18pt; margin-bottom: 0;">Video Demo: Hệ thống UAV · Bit-Exact 16k · Sky130A GDSII (0 DRC · LVS PASS)</h2>
+  </div>
+
+  <!-- Exact 16:9 container matching PowerPoint COM placement: Left=134.4pt, Top=86.4pt, W=691.2pt, H=388.8pt -->
+  <div style="position: relative; width: 213.8mm; height: 120.3mm; margin: 1.5mm auto 1mm auto; background: #070d17; border: 2px solid #f6ad55; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+    <div style="font-size: 14pt; font-weight: 800; color: #f6ad55; margin-bottom: 2mm;">▶ VIDEO DEMO KỸ THUẬT ĐƯỢC NHÚNG TRỰC TIẾP TRONG FILE .PPTX</div>
+    <div style="font-size: 10pt; color: #cbd5e1; max-width: 170mm; line-height: 1.4;">
+      <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (1920×1080 H.264 · 1 phút 45 giây)<br/>
+      Nhấp nút Play trên trình phát video trong PowerPoint để phát trực tiếp toàn bộ 6 phân cảnh.
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin-bottom: 1.5mm;">
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:00–0:15</b> Mở đầu &amp; Thành phố Xanh</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:15–0:32</b> Drone + Kiến trúc 1-Mul</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:32–0:50</b> Sim 16k PASS + Wave</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:50–1:15</b> Sky130A GDSII &amp; DRC/LVS</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:15–1:33</b> So sánh PPA &amp; FoM</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:33–1:45</b> Tổng kết &amp; Chung kết</div>
+  </div>
+
+  <div class="slide-footer" style="border-top-color: rgba(255,255,255,0.18); color: #a0aec0;">
+    <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
+    <div>Slide 10 / 14</div>
+  </div>
+</section>
+
+<!-- ========================================================= SLIDE 11: DEMO PLAN A / B / C & VIDEO SCRIPT (BTC IMAGE 4 MATCH) ========================================================= -->
 <section class="slide">
   <div>
-    <div class="kicker">PHẦN 8 · CHIẾN LƯỢC TRÌNH DIỄN THỰC CHIẾN &amp; PHÂN VAI</div>
+    <div class="kicker">PHẦN 9 · CHIẾN LƯỢC TRÌNH DIỄN THỰC CHIẾN &amp; PHÂN VAI</div>
     <h2 class="slide-title">Demo trực tiếp: luôn có phương án A, B và C</h2>
   </div>
 
@@ -937,26 +1024,26 @@ def build_html():
     </div>
 
     <div class="card" style="border: 2px solid #cbd5e1;">
-      <div style="font-size:13pt; font-weight:800; color:#132238; margin-bottom:1.5mm;">B · Video quay sẵn (Dự phòng 10s)</div>
+      <div style="font-size:13pt; font-weight:800; color:#132238; margin-bottom:1.5mm;">B · Video nhúng sẵn trong .pptx (Slide 10)</div>
       <p style="font-size:9.5pt; color:#334155; margin-bottom:2mm;">
-        <b>Mở ngay trong 10 giây, nói rõ đây là bản ghi:</b>
+        <b>Phát ngay trong 1 click, nhúng trực tiếp vào file trình chiếu:</b>
       </p>
       <ul class="clean">
-        <li>File MP4 quay sẵn độ phân giải FullHD 60fps đặt ngay cùng thư mục Slide, bật bằng phím tắt trong 10 giây nếu kết nối VPN/Cadence hoặc cổng USB bị nghẽn.</li>
-        <li><b>Cảnh 1 (0–15s):</b> Drone &amp; Tay cầm PCB thật + Simulator 3D.</li>
-        <li><b>Cảnh 2 (15–45s):</b> Chạy Testbench 16.000 mẫu + Zoom Waveform 20 chu kỳ.</li>
-        <li><b>Cảnh 3 (45–60s):</b> Báo cáo Synthesis Cadence Genus &amp; Bảng PPA.</li>
+        <li>Video <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (1 phút 45 giây) nhúng trực tiếp tại <b>Slide 10</b> của file <code>.pptx</code>, phát offline không phụ thuộc mạng.</li>
+        <li><b>0:00–0:32:</b> Ý tưởng Thành phố Xanh + Drone &amp; Kiến trúc 1 bộ nhân.</li>
+        <li><b>0:32–1:15:</b> Chạy Testbench 16k + Zoom Layout <b>Sky130A GDSII (0 DRC · LVS PASS)</b>.</li>
+        <li><b>1:15–1:45:</b> Biểu đồ FoM (`1,485 nJ/loop`) &amp; Lộ trình Chung kết.</li>
       </ul>
     </div>
 
     <div class="card" style="border: 2px solid #cbd5e1;">
       <div style="font-size:13pt; font-weight:800; color:#132238; margin-bottom:1.5mm;">C · Screenshot, log, plot</div>
       <p style="font-size:9.5pt; color:#334155; margin-bottom:2mm;">
-        <b>Slide dự phòng: report, waveform, log PASS:</b>
+        <b>Slide dự phòng: GDSII, waveform, log PASS:</b>
       </p>
       <ul class="clean">
-        <li>Nhảy trực tiếp tới <b>Slide 8</b> (Waveform 20 chu kỳ + Log PASS 16.000/16.000), <b>Slide 11</b> (Timing &amp; Power Report) và <b>Slide 12</b> (Coverage Matrix).</li>
-        <li>Toàn bộ hình ảnh đều đã được render <b>Vector SVG / PNG độ phân giải 2×</b> nhúng trực tiếp vào PDF, không phụ thuộc mạng Internet.</li>
+        <li>Nhảy trực tiếp tới <b>Slide 8</b> (Layout Sky130A GDSII + DRC/LVS), <b>Slide 9</b> (Waveform 20 clk + Log PASS 16k), <b>Slide 13</b> (STA Timing/Power) và <b>Slide 14</b> (Coverage + SPI 8-pin).</li>
+        <li>Toàn bộ hình ảnh xuất ở độ phân giải <b>2K (2560×1440)</b> nhúng sẵn trong file <code>.pptx</code> &amp; <code>.pdf</code>.</li>
       </ul>
     </div>
   </div>
@@ -965,21 +1052,21 @@ def build_html():
   <div style="background:#efeae1; border-radius:8px; padding:3mm 4.5mm; border:1px solid #d6cfc2;">
     <div style="font-size:10.5pt; font-weight:800; color:#141c2b; margin-bottom:1mm;">Trước giờ demo &amp; Phân vai thành viên nhóm FPOLY UAV</div>
     <p style="font-size:9.2pt; color:#334155; line-height:1.4;">
-      <b>Chuẩn bị kỹ thuật:</b> File thực thi <code>tb_pid_ctrl.vvp</code> và <code>vectors.txt</code> đã build sẵn · Script 1 lệnh <code>run_demo_ban_ket.ps1</code> · Cáp USB-C / UART dự phòng cho tay cầm · Tắt Windows Update &amp; thông báo · Đã tập dượt bấm giờ 3 lần.<br/>
-      <b>Phân vai trình bày &amp; Hỏi đáp (Q&amp;A):</b> <b>(1) Hệ thống UAV, PCB &amp; Kiến trúc RTL:</b> Nguyễn Trung (Cinq) · <b>(2) Mô hình Toán Fixed-Point &amp; Verification:</b> Phụ trách phân tích sai số lượng tử &amp; Testbench · <b>(3) Synthesis Cadence, STA &amp; PPA Normalization:</b> Phụ trách báo cáo Genus/Innovus.
+      <b>Chuẩn bị kỹ thuật:</b> File <code>.pptx</code> đã nhúng sẵn video <code>.mp4</code> · File <code>.gds</code> &amp; báo cáo DRC/LVS mở sẵn trên KLayout · Script <code>run_demo_ban_ket.ps1</code> · Cáp USB-C cho tay cầm · Đã tập dượt bấm giờ 3 lần.<br/>
+      <b>Phân vai trình bày &amp; Hỏi đáp (Q&amp;A):</b> <b>(1) Hệ thống UAV, PCB &amp; Thành phố Xanh:</b> Nguyễn Trung (Cinq) · <b>(2) Mô hình Fixed-Point, RTL &amp; SPI 8-chân:</b> Thành viên 2 · <b>(3) Verification 16k &amp; Thiết kế Vật lý Sky130A (GDSII/DRC/LVS):</b> Thành viên 3.
     </p>
   </div>
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV</div>
-    <div>Slide 9 / 12</div>
+    <div>Slide 11 / 14</div>
   </div>
 </section>
 
-<!-- ========================================================= SLIDE 10: CHECKLIST TRUOC VONG HOAN THIEN SAN PHAM (BTC IMAGE 5 MATCH) ========================================================= -->
+<!-- ========================================================= SLIDE 12: CHECKLIST TRUOC VONG HOAN THIEN SAN PHAM (BTC IMAGE 5 MATCH) ========================================================= -->
 <section class="slide">
   <div>
-    <div class="kicker">PHẦN 9 · RÀ SOÁT TIÊU CHUẨN HỘI ĐỒNG &amp; LỘ TRÌNH CHUNG KẾT</div>
+    <div class="kicker">PHẦN 10 · RÀ SOÁT TIÊU CHUẨN HỘI ĐỒNG &amp; LỘ TRÌNH CHUNG KẾT</div>
     <h2 class="slide-title">Checklist trước Vòng hoàn thiện sản phẩm (12 / 12 hạng mục)</h2>
   </div>
 
@@ -987,16 +1074,16 @@ def build_html():
   <div class="grid-3" style="flex:1; margin-bottom:2.5mm;">
     <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
       <div>
-        <div style="font-size:13pt; font-weight:800; color:#141c2b; margin-bottom:2.5mm;">Design</div>
+        <div style="font-size:13pt; font-weight:800; color:#141c2b; margin-bottom:2.5mm;">Design &amp; Physical</div>
         <ul class="check-list">
-          <li><b>Spec có số và điều kiện:</b> Đã lập bảng Spec tại Slide 2 (<code>10 MHz</code>, <code>dt = 2.5 ms</code>, <code>20 clk = 2.0 µs</code>, lệch <code>≤ 1 µs</code>, dải góc <code>±180°</code>, gyro <code>±2000°/s</code>).</li>
-          <li><b>Slide vị trí trên design flow:</b> Đã mở đầu tại Slide 2, tách rõ nhánh Digital (<code>pid_ctrl</code>) và nhánh System (<code>UAV &amp; PCB</code>).</li>
-          <li><b>Mỗi số gắn nhãn bậc, corner:</b> Đã gắn rõ <code>[RTL Sim]</code>, <code>[Post-Synth · TT 25°C / SS 125°C]</code>, <code>[Measured Silicon]</code> tại Slide 7.</li>
-          <li><b>Bảng so sánh có nguồn:</b> Đã trích dẫn đầy đủ bài báo IEEE [1], [2] và thông số thực đo <code>STM32F103C8</code> [3] tại Slide 7.</li>
+          <li><b>Spec có số và điều kiện:</b> Đã lập bảng Spec tại Slide 2 (<code>10 MHz</code>, <code>20 clk = 2,0 µs</code>, <code>fmax 65,9 MHz</code>, <code>0,171 mm²</code>, <code>0,742 mW</code>).</li>
+          <li><b>Slide vị trí trên design flow:</b> Hoàn thành 100% flow đến <b>GDSII SkyWater 130nm</b> (Magic DRC=0, KLayout DRC=0, Netgen LVS PASS).</li>
+          <li><b>Mỗi số gắn nhãn bậc, corner:</b> Đã gắn rõ <code>[Bit-Exact Sim]</code>, <code>[Post-Layout · 9 PVT Corners]</code>, <code>[Measured Silicon]</code> tại Slide 7–8.</li>
+          <li><b>Bảng so sánh có nguồn:</b> Đã trích dẫn IEEE [1], [2], STM32 [3] và số đo OpenSTA <code>sky130A</code> tại Slide 7.</li>
         </ul>
       </div>
       <div class="card-accent" style="font-size:8.6pt;">
-        <b>Trạng thái Design:</b> Sẵn sàng 100% RTL (<code>pid_ctrl.v</code> + <code>spi_pid_wrapper.v</code>) và script tổng hợp <code>syn_genus.tcl</code>.
+        <b>Trạng thái Design:</b> Đủ cả RTL, Simulation 16k và <b>2 file GDSII sạch DRC/LVS</b> (thang điểm 60/60 mục 2).
       </div>
     </div>
 
@@ -1004,14 +1091,14 @@ def build_html():
       <div>
         <div style="font-size:13pt; font-weight:800; color:#141c2b; margin-bottom:2.5mm;">Bài trình bày</div>
         <ul class="check-list">
-          <li><b>Câu giới thiệu một dòng:</b> Đã đặt ngay đầu Slide 1 nêu bật bài toán, kiến trúc 1 bộ nhân không phép chia và mức cải thiện 9.2× tốc độ / &gt;1.000× năng lượng.</li>
-          <li><b>Tập 3 lần, đúng giờ:</b> Cấu trúc 10 slide chính khớp thời lượng báo cáo (10–12 phút), chuyển ý mạch lạc từ Spec ➔ Toán ➔ RTL ➔ Verification ➔ PPA.</li>
-          <li><b>Phân vai nói và hỏi đáp:</b> Đã phân công rõ người trả lời câu hỏi Kiến trúc RTL/UAV, Lượng tử hóa Fixed-point và Cadence Synthesis/STA (Slide 9).</li>
-          <li><b>Slide dự phòng: timing, power, coverage:</b> Đã chuẩn bị sẵn tại <b>Slide 11 &amp; Slide 12</b> ngay sau đây.</li>
+          <li><b>Câu giới thiệu một dòng:</b> Đặt ngay đầu Slide 1 nêu rõ bài toán, giải pháp không bộ chia, <code>1,485 nJ/loop</code> (~1.480× vs MCU) và Sky130A GDSII.</li>
+          <li><b>Tập 3 lần, đúng giờ:</b> 12 slide chính + 2 slide Q&amp;A vừa khung 10 phút, mạch lạc từ Ý tưởng Thành phố Xanh ➔ RTL ➔ GDSII.</li>
+          <li><b>Phân vai nói và hỏi đáp:</b> Phân công rõ 3 mảng tại Slide 11, khớp 100% số liệu trong báo cáo PDF.</li>
+          <li><b>Slide dự phòng: timing, power, coverage:</b> Chuẩn bị đầy đủ số đo Post-Layout tại <b>Slide 13 &amp; Slide 14</b>.</li>
         </ul>
       </div>
       <div class="card-accent" style="font-size:8.6pt;">
-        <b>Trạng thái Bài trình bày:</b> Xuất bản song song cả HTML tương tác và PDF 16:9 sắc nét.
+        <b>Trạng thái Bài trình bày:</b> Đã xuất đủ <b><code>.pptx</code> (nhúng video)</b>, <code>.pdf</code> và <code>.html</code> 16:9.
       </div>
     </div>
 
@@ -1019,95 +1106,106 @@ def build_html():
       <div>
         <div style="font-size:13pt; font-weight:800; color:#141c2b; margin-bottom:2.5mm;">Video &amp; demo</div>
         <ul class="check-list">
-          <li><b>Kịch bản theo từng cảnh:</b> Đã chia 3 phân cảnh rõ ràng (Hệ thống thật ➔ RTL Simulation &amp; Waveform ➔ Cadence PPA) tại Slide 9.</li>
-          <li><b>Design chạy, khớp golden model:</b> Đạt <b>Bit-Exact PASS 16.000/16.000 mẫu</b> cho cả Cấu hình A và B, kèm kiểm thử Fault Injection.</li>
-          <li><b>Phóng to, chữ đọc được:</b> Toàn bộ Waveform, Log terminal và Bảng số liệu trên Slide 8 đều dùng cỡ chữ lớn, độ tương phản cao.</li>
-          <li><b>Đúng định dạng BTC, nộp sớm:</b> Tuân thủ nghiêm ngặt bố cục mẫu của Hội đồng Giám khảo.</li>
+          <li><b>Video ≤ 3 phút nhúng trong .pptx:</b> Video 1080p dài <b>1 phút 45 giây</b> đã nhúng trực tiếp tại <b>Slide 10</b> (đúng hạn 03/12/2026).</li>
+          <li><b>Design chạy, khớp golden model:</b> Đạt <b>Bit-Exact PASS 16.000/16.000 mẫu</b> + kiểm chứng Fault Injection.</li>
+          <li><b>Phóng to, chữ đọc được:</b> Waveform, Log terminal, ảnh GDSII Full/Zoom 25% và bảng số liệu rõ nét.</li>
+          <li><b>Đúng định dạng BTC, nộp sớm:</b> Đủ <code>.pptx</code> có video nhúng trực tiếp + file báo cáo thiết kế vật lý chi tiết.</li>
         </ul>
       </div>
       <div class="card-accent" style="font-size:8.6pt;">
-        <b>Trạng thái Demo:</b> Có sẵn cả 3 phương án A (Live), B (Video 10s), C (Backup Slides).
+        <b>Trạng thái Demo:</b> Có đủ A (Live), B (Video nhúng Slide 10), C (Slide 8–9–13–14).
       </div>
     </div>
   </div>
 
   <div class="slide-footer">
     <div>Thiết kế vi mạch cho đô thị thông minh lần 3 · Bảng sinh viên · Nhóm FPOLY UAV — Cảm ơn Hội đồng Giám khảo!</div>
-    <div>Slide 10 / 12</div>
+    <div>Slide 12 / 14</div>
   </div>
 </section>
 
-<!-- ========================================================= SLIDE 11: BACKUP 1 - TIMING & POWER ANALYSIS (Q&A) ========================================================= -->
+<!-- ========================================================= SLIDE 13: BACKUP 1 - TIMING & POWER ANALYSIS (Q&A) ========================================================= -->
 <section class="slide">
   <div>
-    <div class="kicker">SLIDE DỰ PHÒNG 1 (APPENDIX FOR Q&amp;A) · TIMING &amp; POWER DEEP-DIVE</div>
-    <h2 class="slide-title">Phân tích Chuyên sâu: Critical Path Timing &amp; Cơ cấu Công suất</h2>
+    <div class="kicker">SLIDE DỰ PHÒNG 1 (APPENDIX FOR Q&amp;A) · POST-LAYOUT TIMING &amp; POWER DEEP-DIVE</div>
+    <h2 class="slide-title">Phân tích Chuyên sâu (Sky130A Post-Layout): Critical Path &amp; Cơ cấu Công suất</h2>
   </div>
 
   <div class="grid-2">
     <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
       <div>
-        <div class="card-title">1. Phân tích Đường găng Thời gian (Static Timing Analysis — STA)</div>
+        <div class="card-title">1. Phân tích Đường găng Thời gian (OpenSTA Post-PnR, 9 PVT Corners)</div>
         <ul class="clean">
-          <li><b>Chu kỳ Clock mục tiêu:</b> <code>T_clk = 100.0 ns (10 MHz)</code> · Clock Uncertainty: <code>0.2 ns</code>.</li>
-          <li><b>Đường găng (Critical Path) của <code>pid_ctrl.v</code>:</b>
-            <br/>Xuất phát từ thanh ghi toán hạng <code>mul_a[13:0]</code> / <code>mul_b[28:0]</code> ➔ đi qua <b>Bộ nhân có dấu 14×29-bit (<code>prod[42:0]</code>)</b> ➔ đi qua hàm <b>cộng làm tròn 1/2 LSB &amp; dịch phải <code>shr(prod, sh_d)</code></b> ➔ đi qua <b>bộ cộng 3 số hạng 28-bit (<code>p_w + i_w + d_term</code>)</b> ở trạng thái <code>S_D</code> ➔ chốt vào thanh ghi <code>u_w[27:0]</code>.</li>
-          <li><b>Đánh giá Slack &amp; Tần số Cực đại (<code>f_max</code>):</b>
-            <br/>Tổng độ trễ tổ hợp của chuỗi <code>Mul(14×29) + RoundAdder + Add(28b)</code> trên tiến trình CMOS 180nm/130nm/45nm chỉ khoảng <b>4.5 ns – 12.0 ns</b>.</li>
-          <li>Tại <code>10 MHz (100 ns)</code>, mạch đạt <b>Positive Slack rất lớn (&gt; +85 ns)</b>, đảm bảo <b>0 Timing Violation</b> ngay cả ở góc chậm nhất (<code>Slow-Slow Corner, 125°C, Vdd − 10%</code>).</li>
+          <li><b>Chu kỳ Clock mục tiêu:</b> <code>T_clk = 100,0 ns (10 MHz)</code> · Clock Uncertainty: <code>0,25 ns</code> · Setup/Hold WNS = <code>0,000 ns</code> ở cả 9 corners.</li>
+          <li><b>Đường găng (Critical Path) của <code>pid_ctrl</code>:</b>
+            <br/>Từ thanh ghi <code>mul_a / mul_b</code> ➔ <b>Bộ nhân có dấu dùng chung</b> ➔ <b>làm tròn 1/2 LSB &amp; dịch phải <code>shr</code></b> ➔ <b>bộ cộng 3 số hạng <code>p_w + i_w + d_term</code></b> ở trạng thái <code>S_D</code> ➔ thanh ghi <code>u_w</code>.</li>
+          <li><b>Kết quả đo <i>f</i><sub>max</sub> thực tế sau Place &amp; Route (<code>spi_pid_wrapper</code> / <code>pid_ctrl</code>):</b>
+            <br/>• Góc xấu nhất <b><code>SS 100°C, 1,60 V</code></b>: Setup Slack <code>+68,74 ns</code> / <code>+71,84 ns</code> ➔ <b><code>f_max = 31,99 MHz</code> / <code>37,06 MHz</code></b>.
+            <br/>• Góc chuẩn <b><code>TT 25°C, 1,80 V</code></b>: <b><code>f_max = 65,93 MHz</code> / <code>73,45 MHz</code></b>.
+            <br/>• Góc nhanh <b><code>FF -40°C, 1,95 V</code></b>: <b><code>f_max = 107,69 MHz</code> / <code>116,12 MHz</code></b>.</li>
         </ul>
       </div>
       <div class="card-accent" style="font-size:8.8pt;">
-        <b>Nếu Hội đồng hỏi "Làm sao đẩy f_max lên &gt;200 MHz?":</b> Chỉ cần chèn 1 thanh ghi pipeline (<code>prod_r</code>) ngay sau bộ nhân <code>prod = mul_a * mul_b</code> (tăng độ trễ từ 20 lên 23 clock = 2.3 µs), tách rời hoàn toàn bộ nhân và bộ cộng!
+        <b>Nếu Hội đồng hỏi "Làm sao đẩy f_max lên &gt;200 MHz?":</b> Chỉ cần chèn 1 thanh ghi pipeline (<code>prod_r</code>) sau bộ nhân <code>prod = mul_a * mul_b</code> (tăng độ trễ từ 20 lên 23 clock = 2,3 µs), tách rời bộ nhân và bộ cộng!
       </div>
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
       <div>
-        <div class="card-title">2. Phân tích Công suất (Power Breakdown &amp; Duty-Cycle Gating)</div>
+        <div class="card-title">2. Cơ cấu Công suất Đo Thực tế (OpenSTA <code>spi_pid_wrapper</code> @ 10 MHz)</div>
         <table class="comp-table" style="font-size:8.5pt; margin-bottom:2mm;">
           <tr>
-            <th>Trạng thái Hoạt động</th>
-            <th>Thời gian trong 1 chu kỳ IMU (2.500 µs)</th>
-            <th>Tỷ lệ Thời gian (Duty Cycle)</th>
-            <th>Hoạt động Chuyển mạch (Switching Activity)</th>
-          </tr>
-          <tr class="our-row">
-            <td><b>Active Computing</b><br/>(<code>S_LOAD .. S_MIX</code>)</td>
-            <td><b>2.0 µs</b> (20 clock @ 10 MHz)</td>
-            <td><b>0.08 %</b></td>
-            <td>Bộ nhân 14×29 &amp; FSM chuyển trạng thái tính 3 trục</td>
+            <th>Thành phần Công suất (Worst-case FF 1,95V)</th>
+            <th>Giá trị đo được</th>
+            <th>Tỷ trọng</th>
+            <th>Ghi chú Kiến trúc</th>
           </tr>
           <tr>
-            <td><b>Idle Waiting</b><br/>(<code>S_IDLE, busy=0</code>)</td>
-            <td><b>2.498.0 µs</b> (24.980 clock)</td>
-            <td><b>99.92 %</b></td>
-            <td>Toàn bộ thanh ghi <code>acc_r, prev_r, dfilt_r, mul_a, mul_b</code> giữ nguyên giá trị (<b>Switching = 0%</b>)</td>
+            <td><b>Internal Power</b> (Cell nội tại)</td>
+            <td><code>0,5578 mW</code></td>
+            <td><code>75,1%</code></td>
+            <td>Chuyển mạch Flip-Flop &amp; Clock Tree</td>
+          </tr>
+          <tr>
+            <td><b>Switching Power</b> (Tải mạng dây)</td>
+            <td><code>0,1844 mW</code></td>
+            <td><code>24,8%</code></td>
+            <td>Tải 190,4 mm dây đồng &amp; 47.706 Vias</td>
+          </tr>
+          <tr>
+            <td><b>Leakage Power</b> (Rò tĩnh)</td>
+            <td><code>169,45 nW</code></td>
+            <td><code>0,02%</code></td>
+            <td>Duy trì thanh ghi khi ở <code>S_IDLE</code> (99,92%)</td>
+          </tr>
+          <tr class="our-row">
+            <td><b>Tổng @ 10 MHz / Avg @ 400 Hz</b></td>
+            <td><b>0,7424 mW</b> / <b>0,76 µW</b></td>
+            <td><b>100%</b></td>
+            <td><b>FoM = 1,485 nJ/loop</b> (20 clk = 2,0 µs)</td>
           </tr>
         </table>
         <ul class="clean">
-          <li><b>Tại sao công suất của <code>pid_ctrl</code> siêu thấp?</b>
-            <br/>Trong RTL (dòng 208–236 <code>pid_ctrl.v</code>), các thanh ghi <code>mul_a, mul_b, e_w, p_w, i_w, u_w</code> chỉ nạp dữ liệu mới khi <code>state != S_IDLE</code>. Trong <b>99.92%</b> thời gian còn lại, đầu vào bộ nhân đứng yên tuyệt đối, không sinh công suất động (Dynamic Glitch Power = 0).</li>
-          <li>Khi bật <b>Automated Clock Gating (ICG cell)</b> trong Cadence Genus, xung clock cấp cho 234 Flip-Flops được ngắt hoàn toàn khi <code>state == S_IDLE &amp;&amp; !sample_valid</code>.</li>
+          <li><b>Tại sao tiết kiệm ~1.480× so với STM32F103C8?</b> Khi ở <code>S_IDLE</code> (99,92% thời gian), đầu vào bộ nhân đứng yên tuyệt đối; 1 vòng lặp chỉ tốn <code>0,7424 mW × 2,0 µs = 1,485 nJ</code> (so với <code>118,8 mW × 18,5 µs = 2.197,8 nJ</code> trên STM32).</li>
         </ul>
       </div>
       <div class="card-dark" style="font-size:8.6pt;">
-        <b style="color:#f6ad55;">Lệnh kiểm tra trên Cadence Genus:</b> <code>genus -f ic/syn/syn_genus.tcl</code> ➔ xuất trực tiếp <code>reports/pid_ctrl_timing.rpt</code> và <code>reports/pid_ctrl_power.rpt</code>.
+        <b style="color:#f6ad55;">Báo cáo gốc trên Repo:</b> <code>ic/pnr/results/sky130A/sky130-spi_pid_wrapper-signoff/reports/sta/power.rpt</code> &amp; <code>summary.rpt</code>.
       </div>
     </div>
   </div>
 
   <div class="slide-footer">
     <div>Slide Dự phòng Hỏi – Đáp (Q&amp;A Appendix 1) · Nhóm FPOLY UAV</div>
-    <div>Slide 11 / 12</div>
+    <div>Slide 13 / 14</div>
   </div>
 </section>
 
-<!-- ========================================================= SLIDE 12: BACKUP 2 - COVERAGE MATRIX & SPI WRAPPER (Q&A) ========================================================= -->
+<!-- ========================================================= SLIDE 14: BACKUP 2 - COVERAGE MATRIX & SPI WRAPPER (Q&A) ========================================================= -->
 <section class="slide">
   <div>
     <div class="kicker">SLIDE DỰ PHÒNG 2 (APPENDIX FOR Q&amp;A) · VERIFICATION COVERAGE &amp; I/O PACKAGING</div>
-    <h2 class="slide-title">Ma trận Độ phủ Kiểm thử (Coverage) &amp; Đóng gói Giao tiếp SPI 7-Chân</h2>
+    <h2 class="slide-title">Ma trận Độ phủ Kiểm thử (Coverage) &amp; Đóng gói Giao tiếp SPI 8-Chân</h2>
   </div>
 
   <div class="grid-2">
@@ -1154,25 +1252,25 @@ def build_html():
         </table>
       </div>
       <div class="card-accent" style="font-size:8.6pt;">
-        <b>Tổng kết Verification:</b> 16.000 mẫu × 7 đầu ra (<code>mix_r, mix_p, mix_y, m1, m2, m3, m4</code>) = <b>112.000 phép so sánh Bit-Exact</b> hoàn toàn tự động, đạt tỷ lệ khớp <b>100.00%</b>.
+        <b>Tổng kết Verification:</b> 16.000 mẫu × 7 đầu ra (<code>mix_r, mix_p, mix_y, m1, m2, m3, m4</code>) = <b>112.000 phép so sánh Bit-Exact</b> hoàn toàn tự động, đạt tỷ lệ khớp <b>100,00%</b>.
       </div>
     </div>
 
     <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
       <div>
-        <div class="card-title">2. Giải pháp Chống Pad-Limited khi Tape-out: <code>spi_pid_wrapper.v</code></div>
+        <div class="card-title">2. Giải pháp Chống Pad-Limited đã Tape-out Sky130A: <code>spi_pid_wrapper.v</code></div>
         <ul class="clean">
           <li><b>Vấn đề nếu đưa thẳng <code>pid_ctrl.v</code> ra chân chip:</b>
-            <br/>Tổng số bit cổng song song là <code>6×22 (in) + 11 (thr) + 4×11 (motor) + 3×10 (mix) + 6 (ctrl) ≈ 223 chân I/O</code> ➔ Diện tích Pad Ring sẽ lớn gấp nhiều lần diện tích Core!</li>
-          <li><b>Giải pháp đã hiện thực hóa trong <code>ic/rtl/spi_pid_wrapper.v</code>:</b>
-            <br/>Bọc lõi <code>pid_ctrl</code> trong bộ thu phát <b>SPI Slave Mode 0 (khung 192-bit)</b> có đồng bộ 2-FF chống Metastability:</li>
-          <li><b>Chỉ cần đúng 7 chân (Pins) cho toàn bộ con chip:</b>
-            <br/><code>clk</code>, <code>rst_n</code>, <code>spi_sclk</code>, <code>spi_cs_n</code>, <code>spi_mosi</code>, <code>spi_miso</code>, <code>irq_out_valid</code> (cộng <code>VDD, VSS</code> là đóng gói vừa khít vỏ <b>SOIC-8 / QFN-16</b>!).</li>
-          <li>Ở tốc độ SPI <code>10 MHz</code>, truyền 192-bit chỉ mất <b>19.2 µs</b> + tính PID <b>2.0 µs</b> = <b>21.2 µs</b> (vẫn nhỏ hơn 118 lần so với chu kỳ IMU 2.500 µs!).</li>
+            <br/>Lõi thuần có tới <b>200 chân I/O tín hiệu</b> (cấu hình B) ➔ Khi đóng gói chip rời sẽ bị Pad-Limited.</li>
+          <li><b>Giải pháp đã chạy GDSII sạch DRC/LVS trong <code>spi_pid_wrapper.v</code>:</b>
+            <br/>Bọc lõi <code>pid_ctrl</code> trong bộ thu phát <b>SPI Slave Mode 0 (khung 192-bit)</b> có bộ đồng bộ <b>3 tầng Flip-Flop (<code>sclk_sync[2:0]</code>, <code>csn_sync[2:0]</code>)</b> chống Metastability.</li>
+          <li><b>Chỉ cần đúng 8 chân tín hiệu cho toàn bộ chip:</b>
+            <br/><code>clk</code>, <code>rst_n</code>, <code>spi_sclk</code>, <code>spi_cs_n</code>, <code>spi_mosi</code>, <code>spi_miso</code>, <code>irq_out_valid</code>, <code>busy</code> (cộng <code>VPWR, VGND</code> là đóng gói vừa khít vỏ <b>QFN-16 / TSSOP-14</b>!).</li>
+          <li>Ở tốc độ SPI <code>10 MHz</code>, truyền 192-bit mất <b>19,2 µs</b> + tính PID <b>2,0 µs</b> = <b>21,2 µs</b> (nhỏ hơn 118 lần so với chu kỳ IMU 2.500 µs!).</li>
         </ul>
       </div>
       <div class="card-dark" style="font-family:Consolas, monospace; font-size:8.3pt;">
-        <div style="color:#fbd38d; font-weight:bold;">// Giao tiếp ESP32 (Master) ⇄ Chip pid_ctrl (SPI Slave 7-pin)</div>
+        <div style="color:#fbd38d; font-weight:bold;">// Giao tiếp ESP32 (Master) ⇄ Chip spi_pid_wrapper (SPI Slave 8-pin)</div>
         <div>MOSI [191:0] : {{clear, armed, thr[10:0], sp_r/p/y, roll/pitch/gz}}</div>
         <div>MISO [191:0] : {{busy, m1[10:0], m2, m3, m4, mix_r/p/y[9:0]}}</div>
       </div>
@@ -1181,7 +1279,7 @@ def build_html():
 
   <div class="slide-footer">
     <div>Slide Dự phòng Hỏi – Đáp (Q&amp;A Appendix 2) · Nhóm FPOLY UAV</div>
-    <div>Slide 12 / 12</div>
+    <div>Slide 14 / 14</div>
   </div>
 </section>
 
