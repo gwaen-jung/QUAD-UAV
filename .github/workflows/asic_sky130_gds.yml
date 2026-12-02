@@ -34,7 +34,12 @@ jobs:
 
       - name: Run LibreLane RTL-to-GDSII Flow (Sky130A)
         run: |
-          librelane --dockerized --pdk sky130A --run-tag sky130_signoff "ic/pnr/${{ matrix.design }}/config.json"
+          librelane --help || true
+          if librelane --help 2>&1 | grep -q -- '--docker-no-tty'; then
+            librelane --dockerized --docker-no-tty --pdk sky130A --run-tag sky130_signoff "ic/pnr/${{ matrix.design }}/config.json"
+          else
+            script -qec "librelane --dockerized --pdk sky130A --run-tag sky130_signoff ic/pnr/${{ matrix.design }}/config.json" /dev/null
+          fi
 
       - name: Render GDSII Layout PNGs & Summary
         if: always()
