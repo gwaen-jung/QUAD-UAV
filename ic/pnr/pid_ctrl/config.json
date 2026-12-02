@@ -1,0 +1,24 @@
+{
+  "DESIGN_NAME": "pid_ctrl",
+  "PDK": "sky130A",
+  "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+  "VERILOG_FILES": [
+    "dir::../../rtl/pid_ctrl.v"
+  ],
+  "VERILOG_INCLUDE_DIRS": [
+    "dir::../../rtl"
+  ],
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 100.0,
+  "FP_SIZING": "relative",
+  "FP_CORE_UTIL": 35,
+  "PL_TARGET_DENSITY_PCT": 45,
+  "FP_ASPECT_RATIO": 1.0,
+  "RUN_KLAYOUT_DRC": true,
+  "RUN_MAGIC_DRC": true,
+  "RUN_LVS": true,
+  "RUN_ANTENNA_CHECK": true,
+  "ERROR_ON_MAGIC_DRC": true,
+  "ERROR_ON_LVS_ERROR": true,
+  "ERROR_ON_KLAYOUT_DRC": false
+}

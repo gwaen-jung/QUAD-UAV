@@ -1,0 +1,100 @@
+name: ASIC RTL-to-GDSII (Sky130A LibreLane)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ic/rtl/**'
+      - 'ic/pnr/**'
+      - '.github/workflows/asic_sky130_gds.yml'
+
+jobs:
+  rtl-to-gds:
+    name: "Sky130A PnR & Signoff (${{ matrix.design }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        design: [spi_pid_wrapper, pid_ctrl]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install LibreLane and GDS Rendering Tools
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install --upgrade librelane klayout gdstk matplotlib
+
+      - name: Run LibreLane RTL-to-GDSII Flow (Sky130A)
+        run: |
+          librelane --dockerized --pdk sky130A --run-tag sky130_signoff "ic/pnr/${{ matrix.design }}/config.json"
+
+      - name: Render GDSII Layout PNGs & Summary
+        if: always()
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          RUN_DIR="ic/pnr/${{ matrix.design }}/runs/sky130_signoff"
+          OUT_BUNDLE="signoff_bundle/${{ matrix.design }}"
+          mkdir -p "${OUT_BUNDLE}/images"
+          GDS_FILE="${RUN_DIR}/final/gds/${{ matrix.design }}.gds"
+          METRICS_FILE="${RUN_DIR}/final/metrics.json"
+          if [ -f "${GDS_FILE}" ]; then
+            python3 ic/pnr/render_gds.py \
+              --gds "${GDS_FILE}" \
+              --out-dir "${OUT_BUNDLE}/images" \
+              --design "${{ matrix.design }}" \
+              --metrics "${METRICS_FILE}"
+          else
+            echo "GDS file not found at ${GDS_FILE}"
+          fi
+
+      - name: Bundle Signoff Artifacts (GDS, Netlists, DRC, LVS, STA)
+        if: always()
+        run: |
+          DESIGN="${{ matrix.design }}"
+          RUN_DIR="ic/pnr/${DESIGN}/runs/sky130_signoff"
+          OUT_BUNDLE="signoff_bundle/${DESIGN}"
+          mkdir -p "${OUT_BUNDLE}/gds" "${OUT_BUNDLE}/netlist" "${OUT_BUNDLE}/views" \
+                   "${OUT_BUNDLE}/reports/drc" "${OUT_BUNDLE}/reports/lvs" \
+                   "${OUT_BUNDLE}/reports/sta" "${OUT_BUNDLE}/logs"
+
+          if [ -d "${RUN_DIR}/final" ]; then
+            cp -rv "${RUN_DIR}/final/gds/." "${OUT_BUNDLE}/gds/" 2>/dev/null || true
+            cp -rv "${RUN_DIR}/final/nl/." "${OUT_BUNDLE}/netlist/" 2>/dev/null || true
+            cp -rv "${RUN_DIR}/final/pnl/." "${OUT_BUNDLE}/netlist/" 2>/dev/null || true
+            cp -rv "${RUN_DIR}/final/def/." "${OUT_BUNDLE}/views/" 2>/dev/null || true
+            cp -rv "${RUN_DIR}/final/lef/." "${OUT_BUNDLE}/views/" 2>/dev/null || true
+            cp -rv "${RUN_DIR}/final/sdc/." "${OUT_BUNDLE}/views/" 2>/dev/null || true
+            cp -v  "${RUN_DIR}/final/metrics.json" "${OUT_BUNDLE}/views/" 2>/dev/null || true
+          fi
+
+          # Collect Magic/KLayout DRC reports
+          find "${RUN_DIR}" -maxdepth 4 \( -iname "*drc*" -o -iname "*.klayout.xml" -o -iname "*.magic.drc*" \) -type f -exec cp -v {} "${OUT_BUNDLE}/reports/drc/" \; 2>/dev/null || true
+
+          # Collect Netgen LVS reports
+          find "${RUN_DIR}" -maxdepth 4 \( -iname "*lvs*" -o -iname "*netgen*" \) -type f -exec cp -v {} "${OUT_BUNDLE}/reports/lvs/" \; 2>/dev/null || true
+
+          # Collect final OpenSTA post-routing timing/power/antenna reports
+          find "${RUN_DIR}" -path "*openroad-stapostpnr*" -type f \( -iname "*.rpt" -o -iname "*.log" -o -iname "*.json" \) -exec cp -v {} "${OUT_BUNDLE}/reports/sta/" \; 2>/dev/null || true
+          find "${RUN_DIR}" -maxdepth 4 -iname "*antenna*" -type f -exec cp -v {} "${OUT_BUNDLE}/reports/sta/" \; 2>/dev/null || true
+
+          # Collect main flow logs for diagnostics
+          cp -v "${RUN_DIR}/error.log" "${OUT_BUNDLE}/logs/" 2>/dev/null || true
+          cp -v "${RUN_DIR}/warning.log" "${OUT_BUNDLE}/logs/" 2>/dev/null || true
+          ls -laR "${OUT_BUNDLE}"
+
+      - name: Upload Signoff Bundle Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: "sky130-${{ matrix.design }}-signoff"
+          path: "signoff_bundle/${{ matrix.design }}/"
+          retention-days: 30
