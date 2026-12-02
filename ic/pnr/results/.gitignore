@@ -1,0 +1,25 @@
+# Keep local copies of intermediate/large logs while keeping Git repository clean
+*.drc.mag
+*.lyrdb
+*.xml
+sta.log
+max.rpt
+min.rpt
+*.def
+*.pnl.v
+state_*.json
+openroad-checkantennas.log
+antenna.rpt
+*.process_stats.json
+klayout-drc.log
+magic-drc.log
+netgen-lvs.log
+lvs_script.lvs
+*.drc
+*.log
+filter_unannotated*
+odb-checkdesign*
+openroad-checkantennas*
+config.json
+error.log
+warning.log

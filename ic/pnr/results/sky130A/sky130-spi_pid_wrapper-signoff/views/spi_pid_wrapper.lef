@@ -1,0 +1,175 @@
+VERSION 5.7 ;
+  NOWIREEXTENSIONATPIN ON ;
+  DIVIDERCHAR "/" ;
+  BUSBITCHARS "[]" ;
+MACRO spi_pid_wrapper
+  CLASS BLOCK ;
+  FOREIGN spi_pid_wrapper ;
+  ORIGIN 0.000 0.000 ;
+  SIZE 408.510 BY 419.230 ;
+  PIN VGND
+    DIRECTION INOUT ;
+    USE GROUND ;
+    PORT
+      LAYER met4 ;
+        RECT 24.340 10.640 25.940 408.240 ;
+    END
+    PORT
+      LAYER met4 ;
+        RECT 177.940 10.640 179.540 408.240 ;
+    END
+    PORT
+      LAYER met4 ;
+        RECT 331.540 10.640 333.140 408.240 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 30.030 402.960 31.630 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 183.210 402.960 184.810 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 336.390 402.960 337.990 ;
+    END
+  END VGND
+  PIN VPWR
+    DIRECTION INOUT ;
+    USE POWER ;
+    PORT
+      LAYER met4 ;
+        RECT 21.040 10.640 22.640 408.240 ;
+    END
+    PORT
+      LAYER met4 ;
+        RECT 174.640 10.640 176.240 408.240 ;
+    END
+    PORT
+      LAYER met4 ;
+        RECT 328.240 10.640 329.840 408.240 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 26.730 402.960 28.330 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 179.910 402.960 181.510 ;
+    END
+    PORT
+      LAYER met5 ;
+        RECT 5.520 333.090 402.960 334.690 ;
+    END
+  END VPWR
+  PIN busy
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.702900 ;
+    PORT
+      LAYER met2 ;
+        RECT 267.810 418.950 268.090 419.230 ;
+    END
+  END busy
+  PIN clk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 1.286700 ;
+    ANTENNADIFFAREA 0.434700 ;
+    PORT
+      LAYER met3 ;
+        RECT 0.000 402.600 0.600 403.200 ;
+    END
+  END clk
+  PIN irq_out_valid
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.702900 ;
+    PORT
+      LAYER met3 ;
+        RECT 407.910 380.840 408.510 381.440 ;
+    END
+  END irq_out_valid
+  PIN rst_n
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.213000 ;
+    PORT
+      LAYER met3 ;
+        RECT 407.910 92.520 408.510 93.120 ;
+    END
+  END rst_n
+  PIN spi_cs_n
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.213000 ;
+    PORT
+      LAYER met2 ;
+        RECT 282.530 418.950 282.810 419.230 ;
+    END
+  END spi_cs_n
+  PIN spi_miso
+    DIRECTION OUTPUT ;
+    USE SIGNAL ;
+    ANTENNADIFFAREA 0.702900 ;
+    PORT
+      LAYER met2 ;
+        RECT 297.250 418.950 297.530 419.230 ;
+    END
+  END spi_miso
+  PIN spi_mosi
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.213000 ;
+    PORT
+      LAYER met2 ;
+        RECT 204.330 418.950 204.610 419.230 ;
+    END
+  END spi_mosi
+  PIN spi_sclk
+    DIRECTION INPUT ;
+    USE SIGNAL ;
+    ANTENNAGATEAREA 0.213000 ;
+    PORT
+      LAYER met2 ;
+        RECT 265.970 418.950 266.250 419.230 ;
+    END
+  END spi_sclk
+  OBS
+      LAYER nwell ;
+        RECT 5.330 10.795 403.150 408.085 ;
+      LAYER li1 ;
+        RECT 5.520 10.795 402.960 408.085 ;
+      LAYER met1 ;
+        RECT 5.520 10.640 403.260 408.240 ;
+      LAYER met2 ;
+        RECT 7.000 418.670 204.050 418.950 ;
+        RECT 204.890 418.670 265.690 418.950 ;
+        RECT 266.530 418.670 267.530 418.950 ;
+        RECT 268.370 418.670 282.250 418.950 ;
+        RECT 283.090 418.670 296.970 418.950 ;
+        RECT 297.810 418.670 401.490 418.950 ;
+        RECT 7.000 10.695 401.490 418.670 ;
+      LAYER met3 ;
+        RECT 0.600 403.600 407.910 408.165 ;
+        RECT 1.000 402.200 407.910 403.600 ;
+        RECT 0.600 381.840 407.910 402.200 ;
+        RECT 0.600 380.440 407.510 381.840 ;
+        RECT 0.600 93.520 407.910 380.440 ;
+        RECT 0.600 92.120 407.510 93.520 ;
+        RECT 0.600 10.715 407.910 92.120 ;
+      LAYER met4 ;
+        RECT 23.295 45.055 23.940 345.265 ;
+        RECT 26.340 45.055 174.240 345.265 ;
+        RECT 176.640 45.055 177.540 345.265 ;
+        RECT 179.940 45.055 327.840 345.265 ;
+        RECT 330.240 45.055 331.140 345.265 ;
+        RECT 333.540 45.055 360.345 345.265 ;
+      LAYER met5 ;
+        RECT 99.940 186.410 351.780 254.100 ;
+        RECT 99.940 58.700 351.780 178.310 ;
+  END
+END spi_pid_wrapper
+END LIBRARY
+
