@@ -19,3 +19,7 @@ __pycache__/
 # Gói bàn giao team (local export folder + zip)
 BAN_GIAO_TEAM_BAN_KET_FPOLY_UAV/
 BAN_GIAO_TEAM_BAN_KET_FPOLY_UAV.zip
+
+# Ho so nop BTC rieng (local export folder + zip)
+NOP_BTC_VONG_BAN_KET_FPOLY_UAV/
+NOP_BTC_VONG_BAN_KET_FPOLY_UAV.zip
