@@ -1,0 +1,254 @@
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:136:35: Operator VAR 'U_LIM_S' expects 25 bits on the Initial value, but Initial value's VARREF 'U_LIM' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  136 |     localparam signed [W_U-1:0]   U_LIM_S   = U_LIM;
+      |                                   ^~~~~~~
+                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.032
+                     ... Use "/* verilator lint_off WIDTHTRUNC */" and lint_on around source to disable this message.
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:137:35: Operator VAR 'ACC_LIM_S' expects 23 bits on the Initial value, but Initial value's VARREF 'ACC_LIM' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  137 |     localparam signed [W_ACC-1:0] ACC_LIM_S = ACC_LIM;
+      |                                   ^~~~~~~~~
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:108:29: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KP_M0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  108 |         case (a) 2'd0: kp_m = KP_M0; 2'd1: kp_m = KP_M1; default: kp_m = KP_M2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:108:49: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KP_M1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  108 |         case (a) 2'd0: kp_m = KP_M0; 2'd1: kp_m = KP_M1; default: kp_m = KP_M2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:108:72: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KP_M2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  108 |         case (a) 2'd0: kp_m = KP_M0; 2'd1: kp_m = KP_M1; default: kp_m = KP_M2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:111:29: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KI_M0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  111 |         case (a) 2'd0: ki_m = KI_M0; 2'd1: ki_m = KI_M1; default: ki_m = KI_M2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:111:49: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KI_M1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  111 |         case (a) 2'd0: ki_m = KI_M0; 2'd1: ki_m = KI_M1; default: ki_m = KI_M2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:111:72: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KI_M2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  111 |         case (a) 2'd0: ki_m = KI_M0; 2'd1: ki_m = KI_M1; default: ki_m = KI_M2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:114:29: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KD_M0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  114 |         case (a) 2'd0: kd_m = KD_M0; 2'd1: kd_m = KD_M1; default: kd_m = KD_M2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:114:49: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KD_M1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  114 |         case (a) 2'd0: kd_m = KD_M0; 2'd1: kd_m = KD_M1; default: kd_m = KD_M2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:114:72: Operator ASSIGN expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'KD_M2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  114 |         case (a) 2'd0: kd_m = KD_M0; 2'd1: kd_m = KD_M1; default: kd_m = KD_M2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:117:29: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_P0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  117 |         case (a) 2'd0: sh_p = SH_P0; 2'd1: sh_p = SH_P1; default: sh_p = SH_P2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:117:49: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_P1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  117 |         case (a) 2'd0: sh_p = SH_P0; 2'd1: sh_p = SH_P1; default: sh_p = SH_P2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:117:72: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_P2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  117 |         case (a) 2'd0: sh_p = SH_P0; 2'd1: sh_p = SH_P1; default: sh_p = SH_P2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:120:29: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_I0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  120 |         case (a) 2'd0: sh_i = SH_I0; 2'd1: sh_i = SH_I1; default: sh_i = SH_I2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:120:49: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_I1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  120 |         case (a) 2'd0: sh_i = SH_I0; 2'd1: sh_i = SH_I1; default: sh_i = SH_I2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:120:72: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_I2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  120 |         case (a) 2'd0: sh_i = SH_I0; 2'd1: sh_i = SH_I1; default: sh_i = SH_I2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:123:29: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_D0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  123 |         case (a) 2'd0: sh_d = SH_D0; 2'd1: sh_d = SH_D1; default: sh_d = SH_D2; endcase
+      |                             ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:123:49: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_D1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  123 |         case (a) 2'd0: sh_d = SH_D0; 2'd1: sh_d = SH_D1; default: sh_d = SH_D2; endcase
+      |                                                 ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:123:72: Operator ASSIGN expects 6 bits on the Assign RHS, but Assign RHS's VARREF 'SH_D2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  123 |         case (a) 2'd0: sh_d = SH_D0; 2'd1: sh_d = SH_D1; default: sh_d = SH_D2; endcase
+      |                                                                        ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:126:32: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's VARREF 'MIX_LIM0' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  126 |         case (a) 2'd0: mix_lim = MIX_LIM0; 2'd1: mix_lim = MIX_LIM1; default: mix_lim = MIX_LIM2; endcase
+      |                                ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:126:58: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's VARREF 'MIX_LIM1' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  126 |         case (a) 2'd0: mix_lim = MIX_LIM0; 2'd1: mix_lim = MIX_LIM1; default: mix_lim = MIX_LIM2; endcase
+      |                                                          ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:126:87: Operator ASSIGN expects 10 bits on the Assign RHS, but Assign RHS's VARREF 'MIX_LIM2' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  126 |         case (a) 2'd0: mix_lim = MIX_LIM0; 2'd1: mix_lim = MIX_LIM1; default: mix_lim = MIX_LIM2; endcase
+      |                                                                                       ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:131:55: Operator ADD expects 23 bits on the RHS, but RHS's VARREF 'e_cur' generates 19 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  131 |     wire signed [W_ACC-1:0]  accraw_cur = acc_r[axis] + e_cur;
+      |                                                       ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:132:50: Operator SUB expects 22 bits on the LHS, but LHS's VARREF 'e_cur' generates 19 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  132 |     wire signed [W_DE-1:0]   de_cur     = (e_cur - prev_r[axis]) <<< FD;
+      |                                                  ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:132:50: Operator SUB expects 22 bits on the RHS, but RHS's ARRAYSEL generates 19 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  132 |     wire signed [W_DE-1:0]   de_cur     = (e_cur - prev_r[axis]) <<< FD;
+      |                                                  ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:146:47: Operator GTS expects 25 bits on the RHS, but RHS's VARREF 'lim' generates 10 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  146 |     wire signed [9:0]     mix_new  = (mix_raw > lim) ? lim : ((mix_raw < -lim) ? -lim : mix_raw[9:0]);
+      |                                               ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:146:74: Operator NEGATE expects 25 bits on the LHS, but LHS's VARREF 'lim' generates 10 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  146 |     wire signed [9:0]     mix_new  = (mix_raw > lim) ? lim : ((mix_raw < -lim) ? -lim : mix_raw[9:0]);
+      |                                                                          ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:153:28: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 10 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  153 |     wire signed [12:0] r_s = mix_r[0];
+      |                            ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:154:28: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 10 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  154 |     wire signed [12:0] p_s = mix_r[1];
+      |                            ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:155:28: Operator ASSIGNW expects 13 bits on the Assign RHS, but Assign RHS's ARRAYSEL generates 10 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  155 |     wire signed [12:0] y_s = mix_r[2];
+      |                            ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:211:26: Operator ASSIGNDLY expects 11 bits on the Assign RHS, but Assign RHS's VARREF 'ALPHA' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  211 |                 mul_a    <= ALPHA;
+      |                          ^~
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:216:44: Operator FUNCREF 'shr' expects 6 bits on the Function Argument, but Function Argument's VARREF 'FA' generates 32 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  216 |                 dfnew_w <= dfilt_r[axis] + shr(prod, FA);
+      |                                            ^~~
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:216:42: Operator ADD expects 34 bits on the LHS, but LHS's ARRAYSEL generates 22 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  216 |                 dfnew_w <= dfilt_r[axis] + shr(prod, FA);
+      |                                          ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:216:25: Operator ASSIGNDLY expects 22 bits on the Assign RHS, but Assign RHS's ADD generates 34 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  216 |                 dfnew_w <= dfilt_r[axis] + shr(prod, FA);
+      |                         ^~
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:218:25: Operator ASSIGNDLY expects 23 bits on the Assign RHS, but Assign RHS's VARREF 'e_w' generates 19 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  218 |                 mul_b   <= e_w;
+      |                         ^~
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:222:23: Operator ASSIGNDLY expects 25 bits on the Assign RHS, but Assign RHS's FUNCREF 'shr' generates 34 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  222 |                 p_w   <= shr(prod, sh_p(axis));
+      |                       ^~
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:228:23: Operator ASSIGNDLY expects 25 bits on the Assign RHS, but Assign RHS's FUNCREF 'shr' generates 34 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  228 |                 i_w   <= shr(prod, sh_i(axis));
+      |                       ^~
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:230:23: Operator ASSIGNDLY expects 23 bits on the Assign RHS, but Assign RHS's VARREF 'dfnew_w' generates 22 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  230 |                 mul_b <= dfnew_w;
+      |                       ^~
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:234:30: Operator ADD expects 34 bits on the LHS, but LHS's VARREF 'p_w' generates 25 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  234 |                 u_w   <= p_w + i_w + shr(prod, sh_d(axis));
+      |                              ^
+%Warning-WIDTHEXPAND: ic/rtl/pid_ctrl.v:234:30: Operator ADD expects 34 bits on the RHS, but RHS's VARREF 'i_w' generates 25 bits.
+                                              : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  234 |                 u_w   <= p_w + i_w + shr(prod, sh_d(axis));
+      |                              ^
+%Warning-WIDTHTRUNC: ic/rtl/pid_ctrl.v:234:23: Operator ASSIGNDLY expects 25 bits on the Assign RHS, but Assign RHS's ADD generates 34 bits.
+                                             : ... note: In instance 'tb_spi_pid_wrapper.dut.u_pid_core'
+  234 |                 u_w   <= p_w + i_w + shr(prod, sh_d(axis));
+      |                       ^~
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:94:17: Logical operator IF expects 1 bit on the If, but If's VARREF 'v_clear' generates 32 bits.
+                                                     : ... note: In instance 'tb_spi_pid_wrapper'
+   94 |                 if (v_clear) begin
+      |                 ^~
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:102:23: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_spr' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  102 |                 spr_s = v_spr; spp_s = v_spp; spy_s = v_spy;
+      |                       ^
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:102:38: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_spp' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  102 |                 spr_s = v_spr; spp_s = v_spp; spy_s = v_spy;
+      |                                      ^
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:102:53: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_spy' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  102 |                 spr_s = v_spr; spp_s = v_spp; spy_s = v_spy;
+      |                                                     ^
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:103:23: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_r' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  103 |                 r_s   = v_r;   p_s   = v_p;   gz_s  = v_gz;
+      |                       ^
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:103:38: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_p' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  103 |                 r_s   = v_r;   p_s   = v_p;   gz_s  = v_gz;
+      |                                      ^
+%Warning-WIDTHTRUNC: ic/tb/tb_spi_pid_wrapper.v:103:53: Operator ASSIGN expects 18 bits on the Assign RHS, but Assign RHS's VARREF 'v_gz' generates 32 bits.
+                                                      : ... note: In instance 'tb_spi_pid_wrapper'
+  103 |                 r_s   = v_r;   p_s   = v_p;   gz_s  = v_gz;
+      |                                                     ^
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:134:28: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_m1' generates 11 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  134 |                 if (got_m1 !== x_m1 || got_m2 !== x_m2 || got_m3 !== x_m3 || got_m4 !== x_m4 ||
+      |                            ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:134:47: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_m2' generates 11 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  134 |                 if (got_m1 !== x_m1 || got_m2 !== x_m2 || got_m3 !== x_m3 || got_m4 !== x_m4 ||
+      |                                               ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:134:66: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_m3' generates 11 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  134 |                 if (got_m1 !== x_m1 || got_m2 !== x_m2 || got_m3 !== x_m3 || got_m4 !== x_m4 ||
+      |                                                                  ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:134:85: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_m4' generates 11 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  134 |                 if (got_m1 !== x_m1 || got_m2 !== x_m2 || got_m3 !== x_m3 || got_m4 !== x_m4 ||
+      |                                                                                     ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:135:28: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_mr' generates 10 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  135 |                     got_mr !== x_mr || got_mp !== x_mp || got_my !== x_my) begin
+      |                            ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:135:47: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_mp' generates 10 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  135 |                     got_mr !== x_mr || got_mp !== x_mp || got_my !== x_my) begin
+      |                                               ^~~
+%Warning-WIDTHEXPAND: ic/tb/tb_spi_pid_wrapper.v:135:66: Operator NEQCASE expects 32 bits on the LHS, but LHS's VARREF 'got_my' generates 10 bits.
+                                                       : ... note: In instance 'tb_spi_pid_wrapper'
+  135 |                     got_mr !== x_mr || got_mp !== x_mp || got_my !== x_my) begin
+      |                                                                  ^~~
+make: Entering directory '/tmp/obj_spi'
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated.o /usr/share/verilator/include/verilated.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_cov.o /usr/share/verilator/include/verilated_cov.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_vcd_c.o /usr/share/verilator/include/verilated_vcd_c.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_timing.o /usr/share/verilator/include/verilated_timing.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -c -o verilated_threads.o /usr/share/verilator/include/verilated_threads.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_spi_pid_wrapper__pch.h -o Vtb_spi_pid_wrapper__pch.h.fast.gch
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.fast -c -o Vtb_spi_pid_wrapper.o Vtb_spi_pid_wrapper.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.fast -c -o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__0.o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.fast -c -o Vtb_spi_pid_wrapper___024root__DepSet_hd1f76a91__0.o Vtb_spi_pid_wrapper___024root__DepSet_hd1f76a91__0.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.fast -c -o Vtb_spi_pid_wrapper__main.o Vtb_spi_pid_wrapper__main.cpp
+g++ -Os  -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.fast -c -o Vtb_spi_pid_wrapper__Trace__0.o Vtb_spi_pid_wrapper__Trace__0.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -x c++-header Vtb_spi_pid_wrapper__pch.h -o Vtb_spi_pid_wrapper__pch.h.slow.gch
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper__ConstPool_0.o Vtb_spi_pid_wrapper__ConstPool_0.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper___024root__Slow.o Vtb_spi_pid_wrapper___024root__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__0__Slow.o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__1__Slow.o Vtb_spi_pid_wrapper___024root__DepSet_h55b92b3c__1__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper___024root__DepSet_hd1f76a91__0__Slow.o Vtb_spi_pid_wrapper___024root__DepSet_hd1f76a91__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper__Syms.o Vtb_spi_pid_wrapper__Syms.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper__Trace__0__Slow.o Vtb_spi_pid_wrapper__Trace__0__Slow.cpp
+g++   -I.  -MMD -I/usr/share/verilator/include -I/usr/share/verilator/include/vltstd -DVM_COVERAGE=1 -DVM_SC=0 -DVM_TIMING=1 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-shadow -Wno-sign-compare -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable    -DVL_TIME_CONTEXT   -fcoroutines -include Vtb_spi_pid_wrapper__pch.h.slow -c -o Vtb_spi_pid_wrapper__TraceDecls__0__Slow.o Vtb_spi_pid_wrapper__TraceDecls__0__Slow.cpp
+echo "" > Vtb_spi_pid_wrapper__ALL.verilator_deplist.tmp
+g++    verilated.o verilated_cov.o verilated_vcd_c.o verilated_timing.o verilated_threads.o Vtb_spi_pid_wrapper__ALL.a    -pthread -lpthread -latomic   -o Vtb_spi_pid_wrapper
+rm Vtb_spi_pid_wrapper__ALL.verilator_deplist.tmp
+make: Leaving directory '/tmp/obj_spi'
+- V e r i l a t i o n   R e p o r t: Verilator 5.032 2025-01-01 rev (Debian 5.032-1)
+- Verilator: Built from 0.089 MB sources in 4 modules, into 2.586 MB in 13 C++ files needing 0.001 MB
+- Verilator: Walltime 19.879 s (elab=0.003, cvt=0.186, bld=19.649); cpu 0.230 s on 1 threads; alloced 34.664 MB

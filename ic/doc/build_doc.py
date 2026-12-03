@@ -35,7 +35,7 @@ class Doc(HTMLParser):
         self.block = None
         self.table = None
         self.cell = None
-        self.fmt = {'b': 0, 'i': 0, 'code': 0, 'sup': 0}
+        self.fmt = {'b': 0, 'i': 0, 'code': 0, 'sup': 0, 'sub': 0}
         self.skip = 0
 
     def _runs(self):
@@ -60,7 +60,7 @@ class Doc(HTMLParser):
             self.fmt['b'] += 1
         elif tag in ('i', 'em'):
             self.fmt['i'] += 1
-        elif tag in ('code', 'sup'):
+        elif tag in ('code', 'sup', 'sub'):
             self.fmt[tag] += 1
         elif tag == 'img':
             wide = self.block is not None and 'wide' in self.block['cls']
@@ -90,7 +90,7 @@ class Doc(HTMLParser):
             self.fmt['b'] -= 1
         elif tag in ('i', 'em'):
             self.fmt['i'] -= 1
-        elif tag in ('code', 'sup'):
+        elif tag in ('code', 'sup', 'sub'):
             self.fmt[tag] -= 1
 
     def handle_data(self, data):
@@ -124,6 +124,8 @@ def run_xml(text, fmt, bold=False):
                 '<w:shd w:val="clear" w:color="auto" w:fill="F1F3F5"/>')
     if fmt['sup']:
         rpr += '<w:vertAlign w:val="superscript"/>'
+    if fmt.get('sub'):
+        rpr += '<w:vertAlign w:val="subscript"/>'
     rpr = f'<w:rPr>{rpr}</w:rPr>' if rpr else ''
     return f'<w:r>{rpr}<w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
 
@@ -322,7 +324,7 @@ def build_docx(blocks):
             'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" '
             'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
             '<dc:title>Chip điều khiển PID cho drone — Giải thích cho nhóm</dc:title><dc:creator>FPOLY UAV</dc:creator>'
-            '<dcterms:created xsi:type="dcterms:W3CDTF">2026-09-24T00:00:00Z</dcterms:created></cp:coreProperties>')
+            '<dcterms:created xsi:type="dcterms:W3CDTF">2026-12-03T00:00:00Z</dcterms:created></cp:coreProperties>')
 
     with zipfile.ZipFile(DOCX, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml', content_types)
@@ -373,7 +375,71 @@ def build_pdf_edge():
                     f'--print-to-pdf={PDF}', uri], check=True, capture_output=True, timeout=120)
 
 
+# ------------------------------------------------------------ chuan bi hinh ----
+PNR_DIR = os.path.normpath(os.path.join(HERE, '..', 'pnr', 'results', 'sky130A'))
+GDS_DIR = os.path.normpath(os.path.join(HERE, '..', '..', '03_THIET_KE_VAT_LY_SKY130A_GDSII'))
+LAYOUTS = [('spi_pid_wrapper', 'spi_pid_wrapper_layout_full.png'),
+           ('spi_pid_wrapper', 'spi_pid_wrapper_layout_zoom.png'),
+           ('pid_ctrl', 'pid_ctrl_layout_full.png')]
+
+
+def draw_design_flow(out):
+    """Ve lai Hinh 1: 7 buoc deu da xong (4 buoc tren may nhom + 3 buoc LibreLane Sky130A)."""
+    from PIL import Image, ImageDraw, ImageFont
+    F = r'C:\Windows\Fonts'
+    fb = lambda s: ImageFont.truetype(os.path.join(F, 'segoeuib.ttf'), s)
+    fr = lambda s: ImageFont.truetype(os.path.join(F, 'segoeui.ttf'), s)
+    W, H = 2672, 500
+    im = Image.new('RGB', (W, H), 'white')
+    d = ImageDraw.Draw(im)
+    green, blue, dark = (46, 139, 60), (24, 100, 171), (33, 37, 41)
+    d.text((W // 2, 50), 'Quy trình thiết kế chip và tiến độ của nhóm', fill=dark, font=fb(40), anchor='mm')
+    steps = [('1. Thuật toán', 'STM32 · Flight.cpp', 'Xong'), ('2. Fixed-point', 'Python', 'Xong'),
+             ('3. RTL Verilog', 'pid_ctrl.v', 'Xong'), ('4. Mô phỏng', 'Icarus Verilog', 'PASS'),
+             ('5. Tổng hợp', 'Yosys', '22.459 GE'), ('6. Layout', 'OpenROAD', '0,171 mm²'),
+             ('7. Kiểm tra cuối', 'OpenSTA · Magic · Netgen', 'DRC 0 · LVS')]
+    bw, gap, x0, y0, bh = 312, 47, 58, 118, 230
+    for i, (t, tool, st) in enumerate(steps):
+        x = x0 + i * (bw + gap)
+        col = green if i < 4 else blue
+        d.rounded_rectangle((x, y0, x + bw, y0 + bh), 22, outline=col, width=6)
+        d.text((x + bw // 2, y0 + 58), t, fill=dark, font=fb(30), anchor='mm')
+        d.text((x + bw // 2, y0 + 115), tool, fill=(73, 80, 87), font=fr(24), anchor='mm')
+        d.rounded_rectangle((x + 50, y0 + 152, x + bw - 50, y0 + 202), 25, fill=col)
+        d.text((x + bw // 2, y0 + 177), st, fill='white', font=fb(26), anchor='mm')
+        if i < 6:
+            ax = x + bw + 4
+            d.polygon([(ax, y0 + bh // 2 - 16), (ax + gap - 8, y0 + bh // 2), (ax, y0 + bh // 2 + 16)], fill=(73, 80, 87))
+    xm = x0 + 4 * (bw + gap) - gap
+    d.rounded_rectangle((x0, 378, xm, 442), 12, fill=(235, 251, 238), outline=green, width=3)
+    d.text(((x0 + xm) // 2, 410), 'Làm trên máy của nhóm (miễn phí)', fill=green, font=fb(27), anchor='mm')
+    xe = x0 + 7 * (bw + gap) - gap
+    d.rounded_rectangle((xm + gap, 378, xe, 442), 12, fill=(231, 245, 255), outline=blue, width=3)
+    d.text(((xm + gap + xe) // 2, 410), 'LibreLane 3.0.17 · SkyWater 130 nm (sky130A) · có GDSII', fill=blue,
+           font=fb(27), anchor='mm')
+    im.save(out)
+
+
+def prepare_figures():
+    from PIL import Image
+    png = os.path.join(HERE, 'png')
+    os.makedirs(png, exist_ok=True)
+    draw_design_flow(os.path.join(png, 'design_flow.png'))
+    for design, name in LAYOUTS:
+        dst = os.path.join(png, name)
+        candidates = [
+            os.path.join(PNR_DIR, f'sky130-{design}-signoff', 'images', name),
+            os.path.join(GDS_DIR, design, name),
+        ]
+        src = next((p for p in candidates if os.path.exists(p)), None)
+        if src:
+            Image.open(src).convert('RGB').resize((1200, 1200), Image.LANCZOS).quantize(256, dither=Image.Dither.NONE).save(dst, optimize=True)
+        elif not os.path.exists(dst):
+            raise FileNotFoundError(f'Khong tim thay anh layout {name} trong {candidates}')
+
+
 if __name__ == '__main__':
+    prepare_figures()
     parser = Doc()
     with open(SRC, encoding='utf-8') as f:
         parser.feed(f.read())

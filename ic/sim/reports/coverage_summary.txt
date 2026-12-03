@@ -1,0 +1,160 @@
+=== VERILATOR COVERAGE SUMMARY ===
+
+--- File: ic/rtl/pid_ctrl.v ---
+Line Coverage (LCOV DA): 151/153 (98.69%)
+Uncovered lines (LCOV): [102, 258]
+All Coverage Points: 2068/2218 (93.24%)
+  Type '': 2068/2218 (93.24%)
+Uncovered points (150):
+  line 132 | type= | obj=de_cur[0] | hier=tb_pid_ctrl.dut
+  line 132 | type= | obj=de_cur[0] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 132 | type= | obj=de_cur[1] | hier=tb_pid_ctrl.dut
+  line 132 | type= | obj=de_cur[1] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 138 | type= | obj=u_hi | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 139 | type= | obj=u_lo | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[12] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[13] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[14] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[14] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[15] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[15] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[16] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[16] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[17] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[17] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[18] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[18] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[19] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[19] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[20] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[20] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[21] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[21] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[22] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[22] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[23] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[23] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 142 | type= | obj=sat_abs[24] | hier=tb_pid_ctrl.dut
+  line 142 | type= | obj=sat_abs[24] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[10] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[10] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[11] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[11] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[12] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[12] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[13] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[13] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[14] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[14] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[15] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[15] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[16] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[16] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[17] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[17] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[18] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[18] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[19] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[19] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[20] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[20] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[21] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[21] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[22] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[22] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[23] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[23] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  line 143 | type= | obj=mag[24] | hier=tb_pid_ctrl.dut
+  line 143 | type= | obj=mag[24] | hier=tb_spi_pid_wrapper.dut.u_pid_core
+  ... (90 more)
+Annotated '%' uncovered lines (12):
+  L35: %000001     input                     rst_n;         // reset bat dong bo, muc thap
+  L103: %000000                 shr = x >>> n;
+  L173: %000004             state     <= S_IDLE;
+  L174: %000004             axis      <= 2'd0;
+  L175: %000004             out_valid <= 1'b0;
+  L176: %000004             m1 <= 11'd1000; m2 <= 11'd1000; m3 <= 11'd1000; m4 <= 11'd1000;
+  L177: %000004             in_armed  <= 1'b0;
+  L178: %000004             in_thr    <= 11'd0;
+  L179: %000004             e_w <= 0; accraw_w <= 0; dfnew_w <= 0; p_w <= 0; i_w <= 0; u_w <= 0;
+  L180: %000004             mul_a <= 0; mul_b <= 0;
+  L189: %000007                 if (clear) begin
+  L259: %000000             default: state <= S_IDLE;
+
+--- File: ic/rtl/spi_pid_wrapper.v ---
+Line Coverage (LCOV DA): 61/61 (100.00%)
+Uncovered lines (LCOV): []
+All Coverage Points: 509/626 (81.31%)
+  Type '': 509/626 (81.31%)
+Uncovered points (117):
+  line 75 | type= | obj=tx_shift[0] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[100] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[101] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[102] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[103] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[104] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[105] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[106] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[107] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[108] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[109] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[10] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[110] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[111] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[112] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[113] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[114] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[115] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[116] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[11] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[12] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[13] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[14] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[15] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[16] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[17] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[18] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[19] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[1] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[20] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[21] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[22] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[23] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[24] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[25] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[26] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[27] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[28] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[29] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[2] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[30] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[31] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[32] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[33] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[34] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[35] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[36] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[37] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[38] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[39] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[3] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[40] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[41] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[42] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[43] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[44] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[45] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[46] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[47] | hier=tb_spi_pid_wrapper.dut
+  line 75 | type= | obj=tx_shift[48] | hier=tb_spi_pid_wrapper.dut
+  ... (57 more)
+Annotated '%' uncovered lines (9):
+  L45: %000001     input  rst_n;
+  L59: %000004             sclk_sync <= 3'b000;
+  L60: %000004             csn_sync  <= 3'b111;
+  L61: %000004             mosi_sync <= 2'b00;
+  L90: %000004             rx_shift   <= 192'd0;
+  L91: %000004             tx_shift   <= 192'd0;
+  L92: %000004             bit_cnt    <= 8'd0;
+  L93: %000004             frame_done <= 1'b0;
+  L115: %000002     wire                   w_clear    = frame_done &  rx_shift[191] & ~w_readonly;

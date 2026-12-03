@@ -1,0 +1,7 @@
+----------------------------------------------------------------
+PASS SPI WRAPPER: 500/500 mau giao tiep 4-day SPI khop bit-exact 100%
+----------------------------------------------------------------
+- ic/tb/tb_spi_pid_wrapper.v:152: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 31ms; walltime 4.760 s; speed 6.592 ms/s
+- Verilator: cpu 4.759 s on 1 threads; alloced 51 MB

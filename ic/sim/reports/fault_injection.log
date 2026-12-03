@@ -1,0 +1,30 @@
+=== 3-CASE FAULT INJECTION PROOF ===
+
+--- FI-1: Corrupt m1 (+1) at vector line 2 (index 1, col 12) -> Core PID ---
+Original val=1505, Mutated val=1506
+Exit code: 0, Caught by TB: True
+LECH kich ban 1 mau 1: RTL mix=2,3,0 m=1505,1501,1495,1499 | mong doi mix=2,3,0 m=1506,1501,1495,1499
+----------------------------------------------------------------
+7 kich ban, 16000 mau, do tre toi da 20 chu ky clock / mau
+FAIL: 1/16000 mau lech
+----------------------------------------------------------------
+ic/tb/tb_pid_ctrl.v:106: $finish called at 31492100000 (1ps)
+
+--- FI-2: Corrupt mix_yaw (+1) at vector line 5001 (index 5000, col 11) -> Core PID ---
+Original val=80, Mutated val=81
+Exit code: 0, Caught by TB: True
+LECH kich ban 3 mau 5000: RTL mix=1,-1,80 m=1420,1578,1420,1582 | mong doi mix=1,-1,81 m=1420,1578,1420,1582
+----------------------------------------------------------------
+7 kich ban, 16000 mau, do tre toi da 20 chu ky clock / mau
+FAIL: 1/16000 mau lech
+----------------------------------------------------------------
+ic/tb/tb_pid_ctrl.v:106: $finish called at 31492100000 (1ps)
+
+--- FI-3: Corrupt m4 (-1) at vector line 11 (index 10, col 15) -> SPI Wrapper (+N=50) ---
+Original val=1501, Mutated val=1500
+Exit code: 0, Caught by TB: True
+SPI LECH mau 10: got m=1499,1499,1501,1501 | exp m=1499,1499,1501,1500
+----------------------------------------------------------------
+FAIL SPI WRAPPER: 1/50 mau lech
+----------------------------------------------------------------
+ic/tb/tb_spi_pid_wrapper.v:152: $finish called at 3165430000 (1ps)

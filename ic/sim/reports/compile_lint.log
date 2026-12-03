@@ -1,0 +1,14 @@
+﻿Model Technology ModelSim SE-64 vlog 10.6d Compiler 2018.02 Feb 24 2018
+Start time: 18:55:55 on Dec 03,2026
+vlog -work work_cov -lint "+cover=bcesft" "+incdir+../rtl" ../rtl/pid_ctrl.v ../rtl/spi_pid_wrapper.v ../tb/tb_pid_ctrl.v ../tb/tb_spi_pid_wrapper.v 
+-- Compiling module pid_ctrl
+-- Compiling module spi_pid_wrapper
+-- Compiling module tb_pid_ctrl
+** Warning: ../tb/tb_pid_ctrl.v(44): (vlog-2623) Undefined variable: tb_pid_ctrl.
+-- Compiling module tb_spi_pid_wrapper
+
+Top level modules:
+	tb_pid_ctrl
+	tb_spi_pid_wrapper
+End time: 18:55:55 on Dec 03,2026, Elapsed time: 0:00:00
+Errors: 0, Warnings: 1

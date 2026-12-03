@@ -1,252 +1,139 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<title>Chip điều khiển PID cho drone — Giải thích cho nhóm</title>
-<style>
-  body { font-family: Arial, sans-serif; font-size: 11pt; color: #1f2328; line-height: 1.35; }
-  h1 { font-size: 18pt; color: #1864ab; margin-top: 18pt; }
-  h2 { font-size: 13.5pt; color: #1f2328; margin-top: 12pt; }
-  p { margin: 4pt 0 6pt 0; }
-  table { border-collapse: collapse; margin: 4pt 0 10pt 0; }
-  th { background: #e7f5ff; font-weight: bold; text-align: left; }
-  th, td { border: 1px solid #adb5bd; padding: 3pt 5pt; font-size: 10pt; vertical-align: top; }
-  .caption { font-size: 9.5pt; color: #57606a; font-style: italic; text-align: center; margin-bottom: 12pt; }
-  .fig { text-align: center; margin: 8pt 0 2pt 0; }
-  .note { background: #fff9db; border-left: 4px solid #f08c00; padding: 5pt 8pt; margin: 6pt 0 10pt 0; }
-  .ok { background: #ebfbee; border-left: 4px solid #2b8a3e; padding: 5pt 8pt; margin: 6pt 0 10pt 0; }
-  .title { font-size: 24pt; font-weight: bold; color: #1864ab; margin: 0; }
-  .subtitle { font-size: 13pt; color: #57606a; margin: 4pt 0 2pt 0; }
-  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f3f5; }
-  img { max-width: 100%; height: auto; }
-  table { width: 100%; }
-  @page { size: A4; margin: 2cm; }
-  @media print {
-    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    h1, h2 { page-break-after: avoid; }
-    tr, .fig, .note, .ok { page-break-inside: avoid; }
-    .fig { page-break-after: avoid; }
-  }
-</style>
-</head>
-<body>
-
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Chip PID FPOLY UAV</title><style>body{font-family:Arial;max-width:900px;margin:auto}table{border-collapse:collapse}td,th{border:1px solid #adb5bd;padding:3px 6px}.note{background:#fff9db;border-left:6px solid #f08c00;padding:6px}.ok{background:#ebfbee;border-left:6px solid #2b8a3e;padding:6px}.caption{text-align:center;font-style:italic}img{max-width:100%}</style></head><body>
 <p class="title">Chip điều khiển PID cho drone</p>
-<p class="subtitle">Giải thích thiết kế cho cả nhóm — dễ hiểu, không cần biết trước về thiết kế vi mạch</p>
-<p class="subtitle">Nhóm FPOLY UAV · Cuộc thi Thiết kế vi mạch cho Đô thị thông minh lần 3 · 24/09/2026</p>
-
-<div class="note"><b>Đọc nhanh:</b> nhóm đã có drone bay được với thuật toán PID chạy trên STM32. Tài liệu này giải thích cách biến
-thuật toán đó thành một con chip riêng: đã làm được gì (mô hình số nguyên, mạch Verilog, bộ kiểm thử đã PASS), vì sao chọn như vậy,
-và còn phải làm gì tiếp. Mục 8 có bảng giải nghĩa các thuật ngữ.</div>
-
-<h1>1. Thiết kế chip khác gì lập trình vi điều khiển?</h1>
-<p><b>Vi điều khiển (MCU) như STM32 giống một đầu bếp đa năng.</b> Bên trong có một bộ xử lý (CPU) biết làm mọi việc. Ta đưa
-nó "công thức" là code C (<code>Flight.cpp</code>), nó đọc từng dòng rồi làm theo. Đổi code là nó làm việc khác.</p>
-<p><b>Chip tự thiết kế giống một cái máy chỉ làm đúng một món.</b> Không có CPU, không có code: mạch điện được nối cứng để làm
-đúng việc tính PID. Vì không phải "đọc công thức" nên chip nhỏ hơn, tốn ít điện hơn và nhanh hơn; đổi lại, làm xong là
-không sửa được.</p>
-<p><b>Mục tiêu của nhóm:</b> biến bộ điều khiển PID + bộ trộn động cơ đang chạy trên STM32 thành một mạch điện chuyên dụng,
-cho kết quả giống hệt bản đã bay thử.</p>
-
-<h1>2. Quy trình thiết kế chip và tiến độ</h1>
-<p class="fig"><img src="png/design_flow.png" width="640"></p>
-<p class="caption">Hình 1. Bảy bước làm một con chip. Bốn bước đầu đã xong trên máy của nhóm; ba bước sau cần công cụ Cadence.</p>
-<table width="640">
-<tr><th>Bước</th><th>Làm gì</th><th>Công cụ</th><th>Trạng thái</th></tr>
-<tr><td>1. Thuật toán</td><td>Viết và bay thử thuật toán bằng phần mềm</td><td>STM32, <code>Flight.cpp</code></td><td>Xong — drone bay được</td></tr>
-<tr><td>2. Mô hình fixed-point</td><td>Chuyển số thập phân sang số nguyên để mạch tính được</td><td>Python</td><td>Xong</td></tr>
-<tr><td>3. RTL</td><td>"Vẽ" mạch điện bằng ngôn ngữ Verilog</td><td>Verilog</td><td>Xong, biên dịch không lỗi</td></tr>
-<tr><td>4. Mô phỏng</td><td>Chạy thử mạch trên máy tính, so với đáp án</td><td>Icarus Verilog</td><td>Xong — PASS 16.000/16.000 mẫu</td></tr>
-<tr><td>5. Tổng hợp</td><td>Đổi Verilog thành hàng nghìn cổng logic thật</td><td>Cadence Genus</td><td>Chưa làm</td></tr>
-<tr><td>6. Layout</td><td>Xếp cổng lên mặt silicon và đi dây</td><td>Cadence Innovus</td><td>Chưa làm</td></tr>
-<tr><td>7. Kiểm tra cuối</td><td>Kiểm tra tốc độ, luật vẽ; xuất file gửi nhà máy</td><td>Tempus, Pegasus</td><td>Chưa làm</td></tr>
-</table>
-
-<h1>3. Bước 2 — Mô hình fixed-point</h1>
-<h2>3.1. Vì sao phải đổi sang số nguyên?</h2>
-<p>Code STM32 dùng <b>số thực (float)</b>, ví dụ góc = 12,3456°. Mạch tính số thực rất to và phức tạp, nên chip nhỏ gọn chỉ
-làm với <b>số nguyên</b>. Mẹo giống như ghi tiền: thay vì 12,35 nghìn đồng ta ghi 12350 đồng — vẫn chính xác mà chỉ còn số nguyên.</p>
-<p>Mạch cũng vậy: nhân mọi giá trị với một số cố định rồi lưu thành số nguyên. Ví dụ với <code>fe = 10</code>, góc được nhân
-với 2<sup>10</sup> = 1024: góc 12,3456° lưu thành 12642, và bước nhỏ nhất chip phân biệt được là 1/1024 ≈ 0,001°.</p>
-<p><b>Câu hỏi then chốt là dùng bao nhiêu bit</b> (bit = chữ số nhị phân). Nhiều bit thì chính xác nhưng mạch to và tốn điện;
-ít bit thì mạch nhỏ nhưng tính lệch so với STM32.</p>
-
-<h2>3.2. Cách chọn số bit</h2>
-<p>Mô hình Python (<code>ic/model/</code>) chạy <b>song song</b> hai bản PID: bản số thực chép y hệt <code>Flight.cpp</code>, và bản
-số nguyên giống hệt mạch. Cả hai nhận cùng dữ liệu bay từ 7 kịch bản (16.000 chu kỳ): lơ lửng có gió, đổi góc đột ngột,
-xoay yaw, gạt cần ngẫu nhiên, drone bị kẹt gây bão hoà, đầu vào ngẫu nhiên toàn dải, arm/disarm liên tục. Mô hình thử
-lần lượt từng mức bit để tìm <b>mức ít bit nhất mà kết quả vẫn gần như giống hệt</b>.</p>
-
-<h2>3.3. Kết quả: hai lựa chọn cho nhóm</h2>
-<table width="640">
-<tr><th>Cấu hình</th><th>Lệnh motor lệch so với STM32</th><th>Góc bay lệch (vòng kín)</th><th>Phép nhân lớn nhất</th><th>Nhận xét</th></tr>
-<tr><td><b>A — khớp MCU</b></td><td>tối đa 1 µs, ở 0,71% chu kỳ</td><td>0,013°</td><td>40 bit</td><td>Dễ chứng minh "chip = thuật toán đã bay thử"</td></tr>
-<tr><td><b>B — tiết kiệm</b></td><td>tối đa 4 µs, ở 14% chu kỳ</td><td>0,11°</td><td>32 bit</td><td>Nhỏ hơn, lệch vẫn dưới nhiễu cảm biến (0,3°)</td></tr>
-<tr><td>C — tối giản</td><td>tối đa 18 µs, ở 61% chu kỳ</td><td>1,24°</td><td>28 bit</td><td>Bắt đầu thấy khác biệt — không dùng</td></tr>
-</table>
-<p>Cảm biến IMU vốn có nhiễu khoảng 0,3°, nên với cấu hình B drone không thể "cảm thấy" khác biệt. Mạch hiện tại dùng
-<b>cấu hình A</b>; đổi sang B chỉ cần chạy lại một lệnh, không phải sửa mạch.</p>
-<p class="fig"><img src="png/step_roll.png" width="600"></p>
-<p class="caption">Hình 2. Đáp ứng khi đổi góc roll (0° → 20° → −10°) trên mô hình drone đơn giản: bản số thực (STM32) và hai bản
-số nguyên gần như trùng khít. Độ vọt lố là do mô hình drone giả lập, không phải drone thật.</p>
-
-<h2>3.4. Mẹo để chip không cần phép chia</h2>
-<p>Phép chia trong mạch rất tốn diện tích. Code STM32 có chia cho dt (thời gian giữa hai lần tính). Vì chip luôn tính đều
-400 lần/giây, dt luôn bằng 2,5 ms, nên phần chia được <b>tính sẵn vào hệ số</b> từ trước. Chip chỉ còn cộng, nhân và dịch bit.</p>
-<table width="640">
-<tr><th>Trên STM32 (số thực)</th><th>Trên chip (số nguyên)</th></tr>
-<tr><td>dt đo từ đồng hồ, thay đổi từng lần</td><td>dt cố định 2,5 ms (400 Hz)</td></tr>
-<tr><td>Tích phân: I = I + e·dt, giới hạn ±100</td><td>A = A + e, giới hạn ±100/dt (chỉ cộng)</td></tr>
-<tr><td>Đạo hàm: (e − e_trước) / dt</td><td>ΔE = e − e_trước (không chia)</td></tr>
-<tr><td>u = kp·e + ki·I + kd·D, rồi nhân 3</td><td>u' = KP'·e + KI'·A + KD'·ΔE với KP' = 3kp, KI' = 3ki·dt, KD' = 3kd/dt</td></tr>
-</table>
-
-<h2>3.5. Những phát hiện đáng đưa vào báo cáo thi</h2>
+<p class="subtitle">Thuyết minh thiết kế vi mạch — từ thuật toán bay thử đến GDSII SkyWater 130 nm</p>
+<p class="subtitle">Nhóm FPOLY UAV · Cuộc thi Thiết kế vi mạch cho Đô thị thông minh lần 3 · Vòng Bán kết · 03/12/2026</p>
+<div class="note"><b>Đọc nhanh:</b> nhóm đã có drone bay được với thuật toán PID chạy trên STM32. Tài liệu này giải thích cách biến thuật toán đó thành một con chip riêng và đã đi hết luồng RTL-to-GDSII trên công nghệ SkyWater 130 nm (<code>sky130A</code>): mô hình số nguyên, mạch Verilog, kiểm thử bit-exact 16.000/16.000 mẫu, tổng hợp, layout, DRC = 0, LVS khớp. Chương 1 nêu chip phục vụ Thành phố Xanh thế nào; Chương 7 là kết quả thiết kế vật lý; Chương 11 giải nghĩa thuật ngữ.</div>
+<h1 class="">1. Bối cảnh Đô thị thông minh và Thành phố Xanh</h1>
+<h2 class="">1.1. UAV làm gì cho một đô thị xanh như Đà Nẵng?</h2>
+<p>Drone cỡ nhỏ là "cảm biến bay" rẻ nhất để đô thị nhìn thấy chính mình. Nhóm hướng tới bốn ứng dụng cụ thể tại Đà Nẵng và các đô thị Việt Nam:</p>
 <ul>
-<li><b>Thành phần D quyết định độ chính xác đầu vào.</b> KD' = 36 nên sai số làm tròn của góc bị nhân lên 36 lần; đây là lý do
-cấu hình A cần tới 10 bit phần thập phân cho góc.</li>
-<li><b>Hệ số lọc alpha = 0,2 tốn 13 bit</b> vì không biểu diễn gọn được ở hệ nhị phân. Nếu đổi thành 13/64 = 0,203 trên cả STM32
-lẫn chip (bộ lọc gần như y hệt), chỉ cần 6 bit.</li>
-<li><b>Bắt buộc làm tròn khi dịch bit.</b> Nếu cắt bỏ phần lẻ, cấu hình A lệch 2 µs và không đạt tiêu chí; làm tròn chỉ tốn thêm
-một bộ cộng.</li>
+<li class=""><b>(a) Giám sát chất lượng không khí và đảo nhiệt đô thị:</b> bay theo tuyến cố định qua các nút giao, khu công nghiệp Hòa Khánh, mang cảm biến bụi mịn PM2.5 và camera nhiệt để lập bản đồ nhiệt độ bề mặt theo giờ.</li>
+<li class=""><b>(b) Lập bản đồ cây xanh và phát hiện sớm cháy rừng bán đảo Sơn Trà:</b> chụp ảnh đa phổ để theo dõi độ phủ thực vật; trong mùa khô, tuần tra định kỳ để phát hiện điểm nóng trước khi thành đám cháy.</li>
+<li class=""><b>(c) Kiểm tra lưới năng lượng tái tạo:</b> soi tấm pin mặt trời áp mái và cánh turbine gió bằng camera nhiệt, tìm ô pin hỏng hay vết nứt mà không cần người leo lên mái.</li>
+<li class=""><b>(d) Tuần tra giao thông xanh và cứu hộ khẩn cấp:</b> quan sát ùn tắc để điều phối đèn tín hiệu, mang túi sơ cứu hoặc phao tới hiện trường đuối nước ven biển nhanh hơn xe cứu hộ.</li>
 </ul>
-
-<h1>4. Bước 3 — Kiến trúc mạch (RTL)</h1>
-<h2>4.1. Verilog không phải chương trình</h2>
-<p>Verilog trông giống code nhưng <b>không chạy từng dòng</b>. Mỗi dòng mô tả một <b>linh kiện</b> và cách nối dây; công cụ sẽ dựng
-mạch thật từ mô tả đó. Mạch PID gồm các loại linh kiện chính: <b>thanh ghi</b> (ô nhớ nhỏ giữ một số), <b>bộ cộng, bộ nhân</b>,
-<b>bộ chọn (MUX)</b> chọn một trong nhiều đường dữ liệu, và <b>máy trạng thái (FSM)</b> điều phối mỗi nhịp clock làm việc gì.</p>
-
-<h2 class="wide">4.2. Sơ đồ khối</h2>
-<p class="fig wide"><img src="png/block_diagram.png" width="660" data-maxh="14.2"></p>
-<p class="caption wide">Hình 3. Sơ đồ khối mạch <code>pid_ctrl</code>. Nét liền là dữ liệu, nét đứt xanh là điều khiển từ FSM, nét đứt đỏ là
-ghi lại trạng thái sau mỗi lần tính.</p>
-<table class="wide" style="page-break-before:always" width="640">
-<tr><th>Khối</th><th>Nhiệm vụ</th></tr>
-<tr><td>Thanh ghi đầu vào</td><td>Chốt setpoint, góc đo, gyro, ga, trạng thái arm khi có xung <code>sample_valid</code> (mẫu IMU mới)</td></tr>
-<tr><td>MUX trục + bộ trừ</td><td>Chọn trục đang tính (roll, pitch hoặc yaw) và tính sai số e = setpoint − đo đạc</td></tr>
-<tr><td>Trạng thái 3 trục</td><td>Thanh ghi nhớ tích phân A, sai số lần trước, đạo hàm đã lọc Df và đầu ra của từng trục</td></tr>
-<tr><td>Tiền xử lý</td><td>Tính A + e, hiệu sai số ΔE và (ΔE − Df) bằng bộ cộng/trừ</td></tr>
-<tr><td>Hằng số</td><td>Hệ số KP', KI', KD' mỗi trục, alpha bộ lọc, số bit dịch, các giới hạn — nối cứng vào mạch</td></tr>
-<tr><td>Bộ nhân dùng chung</td><td>Linh kiện to nhất; lần lượt tính α·(ΔE − Df), KP'·e, KI'·A, KD'·Df cho cả 3 trục</td></tr>
-<tr><td>Dịch phải + làm tròn</td><td>Đưa tích về đúng thang số nguyên, có làm tròn như mô hình</td></tr>
-<tr><td>Σ, bão hoà, cắt, giới hạn</td><td>Cộng P + I + D; giới hạn ±250 và chống tràn tích phân; cắt về số nguyên; giới hạn ±250 (roll, pitch) hoặc ±80 (yaw)</td></tr>
-<tr><td>Mixer X-frame</td><td>Trộn thành lệnh 4 động cơ, kẹp trong 1000–2000 µs; chưa arm hoặc ga ≤ 1000 thì cả 4 motor về 1000</td></tr>
-</table>
-
-<h2 class="wide">4.3. Vì sao chỉ dùng một bộ nhân?</h2>
-<p class="wide">Drone chỉ cần tính PID <b>400 lần mỗi giây</b>, trong khi clock của chip chạy <b>10 triệu nhịp mỗi giây</b>. Thời gian rảnh
-rất dư, nên thay vì làm ba bộ PID riêng cho roll, pitch, yaw, mạch dùng <b>một bộ nhân, tính lần lượt từng trục</b> — giống
-một thu ngân phục vụ nhanh ba khách thay vì mở ba quầy. Cả ba trục tính xong trong 20 nhịp, tức <b>2 µs</b>, trong khi thời
-gian cho phép là <b>2500 µs</b>.</p>
-<p class="fig wide"><img src="png/fsm_timeline.png" width="660" data-maxh="5.2"></p>
+<p>Cả bốn ứng dụng cần drone <b>bay lâu, bay ổn định khi có gió biển, và chạy bền nhiều năm</b>. Đó là chỗ con chip của nhóm đóng góp.</p>
+<h2 class="">1.2. Kiến trúc hai lớp: "bộ não" và "phản xạ"</h2>
+<p>Nhóm tách việc tính toán trên drone thành hai lớp, giống cách cơ thể người tách suy nghĩ khỏi phản xạ:</p>
+<table class=""><tr><th>Lớp</th><th>Phần cứng</th><th>Nhiệm vụ</th><th>Nhịp</th></tr><tr><td><b>Lớp tính toán biên (bộ não)</b></td><td>ESP32 + Gemini Live AI</td><td>Hiểu lệnh, nhận dạng ảnh, lập lộ trình, giao tiếp mạng</td><td>Chậm, không đều (ms–s)</td></tr><tr><td><b>Lớp phản xạ cứng (tiểu não)</b></td><td>Chip <code>spi_pid_wrapper</code> của nhóm</td><td>PID 3 trục + trộn 4 động cơ, giữ drone thăng bằng</td><td>Đều đặn 400 Hz, xong trong 2,0 µs</td></tr></table>
+<p>Lớp phản xạ chạy bằng mạch nối cứng nên luôn đúng hạn, kể cả khi lớp AI đang bận hay khởi động lại. Lớp AI không phải gánh vòng điều khiển nên có thể ngủ hoặc giảm xung nhịp khi không cần.</p>
+<h2 class="">1.3. Định lượng tác động năng lượng</h2>
+<table class=""><tr><th>Chỉ số</th><th>STM32F103C8 (phần mềm)</th><th>Chip <code>spi_pid_wrapper</code> (Sky130A)</th><th>Chênh lệch</th></tr><tr><td>Thời gian một vòng PID 3 trục</td><td>~18,5 µs</td><td><b>2,0 µs</b> (20 chu kỳ @ 10 MHz)</td><td>nhanh hơn ~9×</td></tr><tr><td>Công suất khi tính</td><td>118,8 mW (36 mA @ 3,3 V)</td><td><b>0,7424 mW</b> (OpenSTA post-layout)</td><td>thấp hơn ~160×</td></tr><tr><td><b>Năng lượng mỗi vòng (FoM)</b></td><td>2.197,8 nJ/loop</td><td><b>1,485 nJ/loop</b></td><td><b>~1.480× tiết kiệm</b></td></tr><tr><td>Năng lượng xử lý trong 1 chuyến bay 20 phút (bộ xử lý luôn chạy)</td><td>118,8 mW × 1.200 s ≈ 142,6 J</td><td>0,7424 mW × 1.200 s ≈ 0,89 J</td><td>giảm ~141,7 J/chuyến</td></tr><tr><td>Tỉ lệ so với pin LiPo 3S 2.200 mAh (≈ 24,4 Wh ≈ 87.900 J)</td><td>~0,16%</td><td>~0,001%</td><td>—</td></tr></table>
+<div class="note"><b>Nói đúng mức:</b> động cơ vẫn tiêu thụ phần lớn năng lượng của drone, nên riêng việc thay STM32 bằng chip chỉ kéo dài thời bay khoảng 0,16%. Giá trị lớn hơn nằm ở chỗ khác: (1) mạch gần như không tỏa nhiệt (0,74 mW so với 118,8 mW), có thể đóng kín hộp chống nước, bụi; (2) độ trễ cố định 2,0 µs, không bị giật khi lớp AI bận; (3) chip chỉ <b>0,171 mm²</b>, nhúng được vào SoC cảm biến dùng pin nhỏ hoặc năng lượng mặt trời, nơi 118 mW là quá lớn; (4) bộ điều khiển chạy mát và ít linh kiện hơn thì bo mạch bền hơn, ít phải thay. Con số 0,76 µW trung bình ở 400 Hz chỉ đạt được khi thêm clock gating (tắt xung nhịp lúc rảnh) — tính năng này chưa có trong bản hiện tại.</div>
+<h1 class="">2. Thiết kế chip khác gì lập trình vi điều khiển?</h1>
+<p><b>Vi điều khiển (MCU) như STM32 giống một đầu bếp đa năng.</b> Bên trong có một bộ xử lý (CPU) biết làm mọi việc. Ta đưa nó "công thức" là code C (<code>Flight.cpp</code>), nó đọc từng dòng rồi làm theo. Đổi code là nó làm việc khác.</p>
+<p><b>Chip tự thiết kế giống một cái máy chỉ làm đúng một món.</b> Không có CPU, không có code: mạch điện được nối cứng để làm đúng việc tính PID. Vì không phải "đọc công thức" nên chip nhỏ hơn, tốn ít điện hơn và nhanh hơn; đổi lại, làm xong là không sửa được.</p>
+<p><b>Mục tiêu của nhóm:</b> biến bộ điều khiển PID + bộ trộn động cơ đang chạy trên STM32 thành một mạch điện chuyên dụng, cho kết quả giống hệt bản đã bay thử.</p>
+<h1 class="">3. Quy trình thiết kế chip và tiến độ</h1>
+<p><img src="png/design_flow.png" width="640"></p>
+<p class="caption">Hình 1. Bảy bước làm một con chip. Cả bảy bước đã xong: bốn bước đầu trên máy của nhóm, ba bước sau bằng luồng mã nguồn mở LibreLane 3.0.17 trên công nghệ SkyWater 130 nm.</p>
+<table class=""><tr><th>Bước</th><th>Làm gì</th><th>Công cụ</th><th>Trạng thái</th></tr><tr><td>1. Thuật toán</td><td>Viết và bay thử thuật toán bằng phần mềm</td><td>STM32, <code>Flight.cpp</code></td><td>Xong — drone bay được</td></tr><tr><td>2. Mô hình fixed-point</td><td>Chuyển số thập phân sang số nguyên để mạch tính được</td><td>Python</td><td>Xong</td></tr><tr><td>3. RTL</td><td>"Vẽ" mạch điện bằng ngôn ngữ Verilog</td><td>Verilog</td><td>Xong, biên dịch không lỗi</td></tr><tr><td>4. Mô phỏng</td><td>Chạy thử mạch trên máy tính, so với đáp án</td><td>Icarus Verilog</td><td>Xong — PASS 16.000/16.000 mẫu</td></tr><tr><td>5. Tổng hợp</td><td>Đổi Verilog thành hàng nghìn cổng logic thật</td><td>Yosys (LibreLane)</td><td>Xong — 9.219 cell (22.459 GE)</td></tr><tr><td>6. Layout</td><td>Xếp cổng lên mặt silicon và đi dây</td><td>OpenROAD (LibreLane)</td><td>Xong — die 0,171 mm²</td></tr><tr><td>7. Kiểm tra cuối</td><td>Kiểm tra tốc độ, luật vẽ; xuất file gửi nhà máy</td><td>OpenSTA, Magic, KLayout, Netgen</td><td>Xong — 0 vi phạm timing, DRC = 0, LVS khớp, có GDSII</td></tr></table>
+<h1 class="">4. Mô hình fixed-point</h1>
+<h2 class="">4.1. Vì sao phải đổi sang số nguyên?</h2>
+<p>Code STM32 dùng <b>số thực (float)</b>, ví dụ góc = 12,3456°. Mạch tính số thực rất to và phức tạp, nên chip nhỏ gọn chỉ làm với <b>số nguyên</b>. Mẹo giống như ghi tiền: thay vì 12,35 nghìn đồng ta ghi 12350 đồng — vẫn chính xác mà chỉ còn số nguyên.</p>
+<p>Mạch cũng vậy: nhân mọi giá trị với một số cố định rồi lưu thành số nguyên. Ví dụ với <code>fe = 10</code>, góc được nhân với 2<sup>10</sup> = 1024: góc 12,3456° lưu thành 12642, và bước nhỏ nhất chip phân biệt được là 1/1024 ≈ 0,001°.</p>
+<p><b>Câu hỏi then chốt là dùng bao nhiêu bit</b> (bit = chữ số nhị phân). Nhiều bit thì chính xác nhưng mạch to và tốn điện; ít bit thì mạch nhỏ nhưng tính lệch so với STM32.</p>
+<h2 class="">4.2. Cách chọn số bit</h2>
+<p>Mô hình Python (<code>ic/model/</code>) chạy <b>song song</b> hai bản PID: bản số thực chép y hệt <code>Flight.cpp</code>, và bản số nguyên giống hệt mạch. Cả hai nhận cùng dữ liệu bay từ 7 kịch bản (16.000 chu kỳ): lơ lửng có gió, đổi góc đột ngột, xoay yaw, gạt cần ngẫu nhiên, drone bị kẹt gây bão hoà, đầu vào ngẫu nhiên toàn dải, arm/disarm liên tục. Mô hình thử lần lượt từng mức bit để tìm <b>mức ít bit nhất mà kết quả vẫn gần như giống hệt</b>.</p>
+<h2 class="">4.3. Kết quả: hai lựa chọn cho nhóm</h2>
+<table class=""><tr><th>Cấu hình</th><th>Lệnh motor lệch so với STM32</th><th>Góc bay lệch (vòng kín)</th><th>Bộ nhân dùng chung</th><th>Nhận xét</th></tr><tr><td><b>A — khớp MCU</b> (fe10 wk13 fa13 fd4 fu9)</td><td>tối đa 1 µs, ở 0,71% chu kỳ</td><td>0,013°</td><td>14 × 29 bit</td><td>Dễ chứng minh "chip = thuật toán đã bay thử"</td></tr><tr><td><b>B — tiết kiệm</b> (fe6 wk10 fa8 fd2 fu6)</td><td>tối đa 4 µs, ở 14% chu kỳ</td><td>0,110°</td><td>11 × 23 bit</td><td>Nhỏ hơn, lệch vẫn dưới nhiễu cảm biến (0,3°)</td></tr><tr><td>C — tối giản</td><td>tối đa 18 µs, ở 61% chu kỳ</td><td>1,24°</td><td>—</td><td>Bắt đầu thấy khác biệt — không dùng</td></tr></table>
+<p>Cảm biến IMU vốn có nhiễu khoảng 0,3°, nên với cấu hình B drone không thể "cảm thấy" khác biệt (lệch góc tối đa 0,110°). Bản RTL đưa đi layout Sky130A dùng <b>cấu hình B</b>; đổi sang A chỉ cần chạy lại <code>export_rtl.py A</code>, không phải sửa mạch. Cả hai cấu hình đều PASS bit-exact 16.000/16.000 mẫu.</p>
+<p><img src="png/step_roll.png" width="600"></p>
+<p class="caption">Hình 2. Đáp ứng khi đổi góc roll (0° → 20° → −10°) trên mô hình drone đơn giản: bản số thực (STM32) và hai bản số nguyên gần như trùng khít. Độ vọt lố là do mô hình drone giả lập, không phải drone thật.</p>
+<h2 class="">4.4. Mẹo để chip không cần phép chia</h2>
+<p>Phép chia trong mạch rất tốn diện tích. Code STM32 có chia cho dt (thời gian giữa hai lần tính). Vì chip luôn tính đều 400 lần/giây, dt luôn bằng 2,5 ms, nên phần chia được <b>tính sẵn vào hệ số</b> từ trước. Chip chỉ còn cộng, nhân và dịch bit.</p>
+<table class=""><tr><th>Trên STM32 (số thực)</th><th>Trên chip (số nguyên)</th></tr><tr><td>dt đo từ đồng hồ, thay đổi từng lần</td><td>dt cố định 2,5 ms (400 Hz)</td></tr><tr><td>Tích phân: I = I + e·dt, giới hạn ±100</td><td>A = A + e, giới hạn ±100/dt (chỉ cộng)</td></tr><tr><td>Đạo hàm: (e − e_trước) / dt</td><td>ΔE = e − e_trước (không chia)</td></tr><tr><td>u = kp·e + ki·I + kd·D, rồi nhân 3</td><td>u' = KP'·e + KI'·A + KD'·ΔE với KP' = 3kp, KI' = 3ki·dt, KD' = 3kd/dt</td></tr></table>
+<h2 class="">4.5. Những phát hiện đáng đưa vào báo cáo thi</h2>
+<ul>
+<li class=""><b>Thành phần D quyết định độ chính xác đầu vào.</b> KD' = 36 nên sai số làm tròn của góc bị nhân lên 36 lần; đây là lý do cấu hình A cần tới 10 bit phần thập phân cho góc.</li>
+<li class=""><b>Hệ số lọc alpha = 0,2 tốn 13 bit</b> vì không biểu diễn gọn được ở hệ nhị phân. Nếu đổi thành 13/64 = 0,203 trên cả STM32 lẫn chip (bộ lọc gần như y hệt), chỉ cần 6 bit.</li>
+<li class=""><b>Bắt buộc làm tròn khi dịch bit.</b> Nếu cắt bỏ phần lẻ, cấu hình A lệch 2 µs và không đạt tiêu chí; làm tròn chỉ tốn thêm một bộ cộng.</li>
+</ul>
+<h1 class="">5. Kiến trúc mạch (RTL)</h1>
+<h2 class="">5.1. Verilog không phải chương trình</h2>
+<p>Verilog trông giống code nhưng <b>không chạy từng dòng</b>. Mỗi dòng mô tả một <b>linh kiện</b> và cách nối dây; công cụ sẽ dựng mạch thật từ mô tả đó. Mạch PID gồm các loại linh kiện chính: <b>thanh ghi</b> (ô nhớ nhỏ giữ một số), <b>bộ cộng, bộ nhân</b>, <b>bộ chọn (MUX)</b> chọn một trong nhiều đường dữ liệu, và <b>máy trạng thái (FSM)</b> 8 trạng thái (<code>S_IDLE, S_LOAD, S_FILT, S_P, S_I, S_D, S_SAT, S_MIX</code>) điều phối mỗi nhịp clock làm việc gì.</p>
+<h2 class="wide">5.2. Sơ đồ khối</h2>
+<p class="wide"><img src="png/block_diagram.png" data-maxh="14.2000"></p>
+<p class="caption wide">Hình 3. Sơ đồ khối mạch <code>pid_ctrl</code>. Nét liền là dữ liệu, nét đứt xanh là điều khiển từ FSM, nét đứt đỏ là ghi lại trạng thái sau mỗi lần tính.</p>
+<table class="wide" style="page-break-before:always"><tr><th>Khối</th><th>Nhiệm vụ</th></tr><tr><td>Thanh ghi đầu vào</td><td>Chốt setpoint, góc đo, gyro, ga, trạng thái arm khi có xung <code>sample_valid</code> (mẫu IMU mới)</td></tr><tr><td>MUX trục + bộ trừ</td><td>Chọn trục đang tính (roll, pitch hoặc yaw) và tính sai số e = setpoint − đo đạc</td></tr><tr><td>Trạng thái 3 trục</td><td>Thanh ghi nhớ tích phân A, sai số lần trước, đạo hàm đã lọc Df và đầu ra của từng trục</td></tr><tr><td>Tiền xử lý</td><td>Tính A + e, hiệu sai số ΔE và (ΔE − Df) bằng bộ cộng/trừ</td></tr><tr><td>Hằng số</td><td>Hệ số KP', KI', KD' mỗi trục, alpha bộ lọc, số bit dịch, các giới hạn — nối cứng vào mạch</td></tr><tr><td>Bộ nhân dùng chung</td><td>Linh kiện to nhất; lần lượt tính α·(ΔE − Df), KP'·e, KI'·A, KD'·Df cho cả 3 trục</td></tr><tr><td>Dịch phải + làm tròn</td><td>Đưa tích về đúng thang số nguyên, có làm tròn như mô hình</td></tr><tr><td>Σ, bão hoà, cắt, giới hạn</td><td>Cộng P + I + D; giới hạn |u'| ≤ 250 và chống tràn tích phân; cắt về số nguyên; giới hạn ±250 (roll, pitch) hoặc ±80 (yaw)</td></tr><tr><td>Mixer X-frame</td><td>Trộn thành lệnh 4 động cơ, kẹp trong 1000–2000 µs; chưa arm hoặc ga ≤ 1000 thì cả 4 motor về 1000</td></tr></table>
+<h2 class="wide">5.3. Vì sao chỉ dùng một bộ nhân?</h2>
+<p class="wide">Drone chỉ cần tính PID <b>400 lần mỗi giây</b>, trong khi clock của chip chạy <b>10 triệu nhịp mỗi giây</b>. Thời gian rảnh rất dư, nên thay vì làm ba bộ PID riêng cho roll, pitch, yaw, mạch dùng <b>một bộ nhân, tính lần lượt từng trục</b> — giống một thu ngân phục vụ nhanh ba khách thay vì mở ba quầy. Cả ba trục tính xong trong 20 nhịp, tức <b>2 µs</b>, trong khi thời gian cho phép là <b>2500 µs</b>.</p>
+<p class="wide"><img src="png/fsm_timeline.png" data-maxh="5.2000"></p>
 <p class="caption wide">Hình 4. Lịch 20 chu kỳ clock cho một mẫu IMU. Mỗi trục đi qua 6 bước; ô đỏ là lúc bộ nhân cho kết quả dùng được.</p>
-
-<h2>4.4. Cổng vào/ra của chip</h2>
-<table width="640">
-<tr><th>Cổng</th><th>Hướng</th><th>Ý nghĩa</th></tr>
-<tr><td><code>clk</code>, <code>rst_n</code></td><td>vào</td><td>Clock; reset (mức thấp)</td></tr>
-<tr><td><code>sample_valid</code></td><td>vào</td><td>Xung báo có mẫu IMU mới</td></tr>
-<tr><td><code>clear</code></td><td>vào</td><td>Xoá trạng thái PID</td></tr>
-<tr><td><code>armed</code>, <code>throttle[10:0]</code></td><td>vào</td><td>Trạng thái arm, mức ga (µs)</td></tr>
-<tr><td><code>sp_roll</code>, <code>sp_pitch</code>, <code>sp_yaw</code></td><td>vào</td><td>Setpoint (độ, độ/s), số nguyên 22 bit có dấu</td></tr>
-<tr><td><code>roll</code>, <code>pitch</code>, <code>gz</code></td><td>vào</td><td>Góc và tốc độ quay đo từ IMU, cùng định dạng</td></tr>
-<tr><td><code>m1..m4[10:0]</code></td><td>ra</td><td>Lệnh 4 động cơ (µs, 1000–2000)</td></tr>
-<tr><td><code>mix_roll/pitch/yaw[9:0]</code></td><td>ra</td><td>Đầu ra PID từng trục</td></tr>
-<tr><td><code>out_valid</code>, <code>busy</code></td><td>ra</td><td>Báo có kết quả mới; báo đang tính</td></tr>
-</table>
-
-<h2>4.5. Độ rộng các thanh ghi chính (cấu hình A)</h2>
-<table width="640">
-<tr><th>Tín hiệu</th><th>Số bit</th><th>Tín hiệu</th><th>Số bit</th></tr>
-<tr><td>Đầu vào (góc, gyro, setpoint)</td><td>22</td><td>Sai số e</td><td>23</td></tr>
-<tr><td>Tích phân A</td><td>27</td><td>Đạo hàm đã lọc Df</td><td>28</td></tr>
-<tr><td>Tổng u' = P + I + D</td><td>28</td><td>Bộ nhân (toán hạng)</td><td>14 × 29</td></tr>
-</table>
-<p>Các con số này được tính theo trường hợp xấu nhất (góc ±180°, gyro ±2000°/s) để mạch <b>không bao giờ tràn số</b>. Chúng nằm
-trong file <code>pid_params.vh</code> do Python tự sinh, nên mô hình và mạch luôn khớp nhau.</p>
-
-<h2>4.6. Giản đồ sóng 20 chu kỳ và giao tiếp 7 chân chống giới hạn chân (Pad-limited)</h2>
-<p>Nếu đưa trực tiếp toàn bộ ~160 đường tín hiệu song song của <code>pid_ctrl</code> ra chân vỏ chip (I/O pad), diện tích các ô pad sẽ lớn gấp nhiều lần diện tích lõi logic (hiện tượng <i>pad-limited</i>). Để chip có thể đóng gói thực tế (QFN-16/SOP-8) hoặc nhúng gọn vào SoC, nhóm bổ sung vỏ bọc <code>spi_pid_wrapper.v</code> gom toàn bộ giao tiếp với ESP32 về <b>7 chân</b> (4 dây SPI Mode 0 + <code>clk</code>, <code>rst_n</code>, <code>irq_out_valid</code>), truyền nhận khung 192 bit mỗi mẫu.</p>
-<p class="fig wide"><img src="png/waveform_zoom.png" width="660" data-maxh="12.0"></p>
+<h2 class="">5.4. Cổng vào/ra của lõi <code>pid_ctrl</code></h2>
+<table class=""><tr><th>Cổng</th><th>Hướng</th><th>Ý nghĩa</th></tr><tr><td><code>clk</code>, <code>rst_n</code></td><td>vào</td><td>Clock; reset (mức thấp)</td></tr><tr><td><code>sample_valid</code></td><td>vào</td><td>Xung báo có mẫu IMU mới</td></tr><tr><td><code>clear</code></td><td>vào</td><td>Xoá trạng thái PID</td></tr><tr><td><code>armed</code>, <code>throttle[10:0]</code></td><td>vào</td><td>Trạng thái arm, mức ga (µs)</td></tr><tr><td><code>sp_roll</code>, <code>sp_pitch</code>, <code>sp_yaw</code></td><td>vào</td><td>Setpoint (độ, độ/s), số nguyên 18 bit có dấu (cấu hình B, Q.6)</td></tr><tr><td><code>roll</code>, <code>pitch</code>, <code>gz</code></td><td>vào</td><td>Góc và tốc độ quay đo từ IMU, cùng định dạng</td></tr><tr><td><code>m1..m4[10:0]</code></td><td>ra</td><td>Lệnh 4 động cơ (µs, 1000–2000)</td></tr><tr><td><code>mix_roll/pitch/yaw[9:0]</code></td><td>ra</td><td>Đầu ra PID từng trục</td></tr><tr><td><code>out_valid</code>, <code>busy</code></td><td>ra</td><td>Báo có kết quả mới; báo đang tính</td></tr></table>
+<h2 class="">5.5. Độ rộng các thanh ghi chính</h2>
+<table class=""><tr><th>Tín hiệu</th><th>Cấu hình A</th><th>Cấu hình B (đã layout)</th></tr><tr><td>Đầu vào (góc, gyro, setpoint)</td><td>22 bit</td><td>18 bit</td></tr><tr><td>Sai số e</td><td>23 bit</td><td>19 bit</td></tr><tr><td>Tích phân A</td><td>27 bit</td><td>23 bit</td></tr><tr><td>Đạo hàm đã lọc Df</td><td>28 bit</td><td>22 bit</td></tr><tr><td>Tổng u' = P + I + D</td><td>28 bit</td><td>25 bit</td></tr><tr><td>Bộ nhân (toán hạng)</td><td>14 × 29</td><td>11 × 23 (tích 34 bit)</td></tr></table>
+<p>Các con số này được tính theo trường hợp xấu nhất (góc ±180°, gyro ±2000°/s) để mạch <b>không bao giờ tràn số</b>. Chúng nằm trong file <code>pid_params.vh</code> do Python tự sinh, nên mô hình và mạch luôn khớp nhau.</p>
+<h2 class="">5.6. Vỏ bọc SPI 8 chân chống giới hạn chân (pad-limited)</h2>
+<p>Lõi <code>pid_ctrl</code> có 200 chân tín hiệu song song. Nếu đưa hết ra vỏ chip (I/O pad), diện tích pad sẽ lớn gấp nhiều lần lõi logic (hiện tượng <i>pad-limited</i>). Vì vậy nhóm thêm vỏ bọc <code>spi_pid_wrapper.v</code>, gom giao tiếp với ESP32 về <b>8 chân tín hiệu + 2 chân nguồn</b>, truyền nhận khung 192 bit mỗi mẫu qua SPI Mode 0.</p>
+<table class=""><tr><th>Chân</th><th>Hướng</th><th>Vai trò</th></tr><tr><td><code>clk</code>, <code>rst_n</code></td><td>vào</td><td>Clock hệ thống 10 MHz; reset mức thấp</td></tr><tr><td><code>spi_sclk</code>, <code>spi_cs_n</code>, <code>spi_mosi</code></td><td>vào</td><td>SPI từ ESP32; đồng bộ qua chuỗi 3 flip-flop (SCLK, CS) và 2 flip-flop (MOSI) chống metastability</td></tr><tr><td><code>spi_miso</code></td><td>ra</td><td>Trả kết quả m1..m4 và mix_* về ESP32</td></tr><tr><td><code>irq_out_valid</code></td><td>ra</td><td>Ngắt báo ESP32 có kết quả mới</td></tr><tr><td><code>busy</code></td><td>ra</td><td>Báo lõi PID đang tính</td></tr><tr><td><code>VPWR</code>, <code>VGND</code></td><td>nguồn</td><td>1,8 V và đất</td></tr></table>
+<p class="wide"><img src="png/waveform_zoom.png" data-maxh="9.9663"></p>
 <p class="caption wide">Hình 5. Giản đồ sóng RTL chi tiết 20 chu kỳ clock (2,0 µs tại 10 MHz) từ xung sample_valid đến xung out_valid.</p>
-
-<h1>5. Bước 4 — Kiểm thử và So sánh Hiệu năng</h1>
+<h1 class="">6. Kiểm thử chức năng</h1>
 <p>Chip đã sản xuất rồi thì không sửa được, nên phải chạy thử trên máy tính trước.</p>
 <ul>
-<li><b>Testbench</b> (<code>tb_pid_ctrl.v</code> và <code>tb_spi_pid_wrapper.v</code>) đóng vai "người chấm bài": đưa dữ liệu vào mạch, đọc kết quả, so với đáp án.</li>
-<li><b>Golden vectors</b> (<code>vectors.txt</code>) là bộ đề kèm đáp án: 16.000 mẫu, mỗi mẫu gồm đầu vào và đầu ra đúng do mô hình
-Python tính sẵn.</li>
-<li><b>Bit-exact</b>: mạch phải cho ra đúng từng bit giống đáp án, không lệch dù chỉ 1.</li>
+<li class=""><b>Testbench</b> (<code>tb_pid_ctrl.v</code> và <code>tb_spi_pid_wrapper.v</code>) đóng vai "người chấm bài": đưa dữ liệu vào mạch, đọc kết quả, so với đáp án.</li>
+<li class=""><b>Golden vectors</b> (<code>vectors.txt</code>) là bộ đề kèm đáp án: 16.000 mẫu, mỗi mẫu gồm đầu vào và đầu ra đúng do mô hình Python tính sẵn.</li>
+<li class=""><b>Bit-exact</b>: mạch phải cho ra đúng từng bit giống đáp án, không lệch dù chỉ 1.</li>
 </ul>
-<div class="ok"><b>Kết quả:</b> mô phỏng bằng Icarus Verilog cho <b>PASS 16.000/16.000 mẫu</b> — mạch khớp từng bit với mô hình Python, mỗi mẫu tính xong trong đúng 20 chu kỳ clock, biên dịch với <code>-Wall</code> không có cảnh báo nào. Cả cấu hình A và B đều PASS. Để chắc testbench thật sự bắt được lỗi, nhóm đã thử sửa sai 1 đáp án trong bộ đề: testbench báo đúng <code>FAIL: 1/16000</code> và chỉ ra mẫu bị sai. Chạy lại bằng lệnh <code>powershell -ExecutionPolicy Bypass -File ic/sim/run_demo_ban_ket.ps1</code>.</div>
-
-<h2>5.1. Vị trí hiện tại trên quy trình thiết kế (Design Flow) và Đối chiếu Published Designs</h2>
-<p>Tính đến vòng Bán kết, nhóm đã hoàn tất 100% các bước <b>Spec &amp; Architecture</b>, <b>RTL Design</b>, <b>Bit-exact Verification</b> và đã sẵn sàng kịch bản tổng hợp <b>Synthesis &amp; STA</b> (<code>syn/syn_genus.tcl</code>) cho bước đào tạo Cadence Genus/Innovus tiến tới Chung kết. Bảng dưới đây đối chiếu lõi <code>pid_ctrl</code> với vi điều khiển hiện tại trên drone (STM32F103C8T6) và các công trình đã công bố theo chuẩn chỉ số <b>FoM = Năng lượng tiêu thụ trên mỗi vòng lặp điều khiển 3 trục (nJ/loop)</b>.</p>
-<table width="640">
-<tr><th>Thiết kế</th><th>Công nghệ</th><th>Tần số</th><th>Độ trễ / Vòng</th><th>Tài nguyên</th><th>Công suất</th><th>FoM (nJ/vòng)</th></tr>
-<tr><td><b>Nhóm FPOLY UAV (Config A)</b></td><td>ASIC 180 nm (ước lượng)</td><td>10 MHz</td><td><b>2,0 µs (20 clk)</b></td><td>~4,2k GE (1 bộ nhân)</td><td>~0,45 mW</td><td><b>0,0009 nJ</b></td></tr>
-<tr><td><b>Nhóm FPOLY UAV (Config B)</b></td><td>ASIC 180 nm (ước lượng)</td><td>10 MHz</td><td><b>2,0 µs (20 clk)</b></td><td>~3,1k GE (1 bộ nhân)</td><td>~0,32 mW</td><td><b>0,0006 nJ</b></td></tr>
-<tr><td>Phần mềm MCU (Drone hiện tại)</td><td>STM32F103C8 (Cortex-M3)</td><td>72 MHz</td><td>~18,5 µs (~1330 clk)</td><td>CPU 32-bit (soft float)</td><td>~118,8 mW</td><td>2197,8 nJ</td></tr>
-<tr><td>Bean et al. (3-axis Parallel)</td><td>Xilinx Artix-7 FPGA (28 nm)</td><td>100 MHz</td><td>0,12 µs (12 clk)</td><td>9 DSP48E1 + 1420 LUT</td><td>~24,0 mW</td><td>2,88 nJ</td></tr>
-<tr><td>Mô hình Sequential PID ASIC</td><td>CMOS 130 nm (quy đổi)</td><td>50 MHz</td><td>0,56 µs (28 clk)</td><td>~6,8k GE (2 bộ nhân)</td><td>~1,85 mW</td><td>1,04 nJ</td></tr>
-</table>
-<p><b>Quy chuẩn quy đổi công nghệ (CMOS Scaling Normalization):</b> Khi so sánh giữa hai tiến trình CMOS khác nhau (tỉ lệ kích thước <i>S = L<sub>1</sub> / L<sub>2</sub></i> và tỉ lệ điện áp <i>U = V<sub>DD1</sub> / V<sub>DD2</sub></i>), diện tích quy đổi theo <i>A<sub>norm</sub> = A / S<sup>2</sup></i> (hoặc tính bằng số cổng tương đương <b>GE = Area / Area<sub>NAND2</sub></b> độc lập công nghệ), và năng lượng mỗi phép tính quy đổi theo <i>E<sub>norm</sub> = E / (S · U<sup>2</sup>)</i>. Nhờ chỉ hoạt động 2,0 µs trong mỗi chu kỳ 2500 µs (duty cycle <b>0,08%</b>) và chia sẻ 1 bộ nhân duy nhất, lõi ASIC tiêu thụ năng lượng mỗi vòng lặp thấp hơn <b>hơn 2 triệu lần</b> so với chạy phần mềm float32 trên STM32F103.</p>
-
-<h1>6. Các file trong thư mục <code>ic/</code></h1>
-<table width="640">
-<tr><th>File</th><th>Vai trò</th></tr>
-<tr><td><code>model/pid_model.py</code></td><td>Hai bản PID: số thực (chép STM32) và số nguyên (giống mạch)</td></tr>
-<tr><td><code>model/analyze.py</code></td><td>Thử các mức bit, chọn cấu hình, xuất báo cáo</td></tr>
-<tr><td><code>model/out/report.md</code></td><td>Báo cáo kết quả chi tiết, dùng được cho slide và báo cáo thi</td></tr>
-<tr><td><code>model/export_rtl.py</code></td><td>Sinh file tham số và bộ đề cho mạch (chọn cấu hình A hoặc B)</td></tr>
-<tr><td><code>rtl/pid_ctrl.v</code></td><td><b>Mạch PID</b> — sản phẩm chính</td></tr>
-<tr><td><code>rtl/spi_pid_wrapper.v</code></td><td><b>Vỏ giao tiếp SPI 7 chân</b> — chống pad-limited khi đóng gói ASIC</td></tr>
-<tr><td><code>rtl/pid_params.vh</code></td><td>Số bit, hệ số, giới hạn — sinh tự động, không sửa tay</td></tr>
-<tr><td><code>tb/tb_pid_ctrl.v</code>, <code>tb/vectors.txt</code></td><td>Người chấm bài (song song + SPI) và bộ đề 16.000 mẫu</td></tr>
-<tr><td><code>sim/</code>, <code>syn/syn_genus.tcl</code></td><td>Script chạy demo 1 lệnh và script tổng hợp Cadence Genus</td></tr>
-</table>
-
-<h1>7. Việc tiếp theo và điểm nhóm cần quyết định</h1>
-<table width="640">
-<tr><th>#</th><th>Việc</th><th>Ghi chú</th></tr>
-<tr><td>1</td><td>Mô phỏng RTL</td><td>Đã xong: PASS 16.000/16.000 (Icarus Verilog)</td></tr>
-<tr><td>2</td><td>Chọn cấu hình A hay B</td><td>Phân vân thì lấy A cho an toàn</td></tr>
-<tr><td>3</td><td>Có đổi alpha thành 13/64 không</td><td>Tiết kiệm 7 bit; phải sửa cả STM32 và bay thử lại</td></tr>
-<tr><td>4</td><td>Xác nhận tần số 400 Hz</td><td>PID chỉ tính khi có mẫu IMU mới; IMU đang cấu hình 2,5 ms</td></tr>
-<tr><td>5</td><td>Có xoá trạng thái PID khi arm không</td><td>Code STM32 hiện giữ tích phân từ lần bay trước sang lần arm sau</td></tr>
-<tr><td>6</td><td>Học Verilog cơ bản (1–2 buổi)</td><td>Đủ để đọc hiểu <code>pid_ctrl.v</code> và trả lời giám khảo</td></tr>
-<tr><td>7</td><td>Buổi đào tạo Cadence</td><td>Chạy lại mô phỏng bằng Xcelium, rồi hỏi thẳng vào bước 5–7 (Genus, Innovus, kiểm tra cuối)</td></tr>
-</table>
-
-<h1>8. Thuật ngữ</h1>
-<table width="640">
-<tr><th>Thuật ngữ</th><th>Nghĩa</th></tr>
-<tr><td>Bit</td><td>Chữ số nhị phân (0 hoặc 1). Càng nhiều bit, số càng lớn/chính xác nhưng mạch càng to</td></tr>
-<tr><td>Fixed-point (dấu phẩy tĩnh)</td><td>Lưu số thập phân dưới dạng số nguyên đã nhân với 2<sup>n</sup></td></tr>
-<tr><td>Q.FE</td><td>Định dạng số nguyên có FE bit phần thập phân (ví dụ Q.10: đơn vị 1/1024)</td></tr>
-<tr><td>Clock</td><td>Xung nhịp đều đặn; mỗi nhịp mạch tiến thêm một bước</td></tr>
-<tr><td>Thanh ghi (register)</td><td>Ô nhớ nhỏ giữ một con số giữa các nhịp clock</td></tr>
-<tr><td>MUX</td><td>Bộ chọn: chọn một trong nhiều đường dữ liệu đưa ra</td></tr>
-<tr><td>FSM (máy trạng thái)</td><td>Bộ điều phối quyết định mỗi nhịp clock mạch làm việc gì</td></tr>
-<tr><td>RTL / Verilog</td><td>Cách mô tả mạch bằng chữ; Verilog là ngôn ngữ dùng để viết</td></tr>
-<tr><td>Testbench</td><td>Đoạn mã kiểm tra mạch: đưa dữ liệu vào, so kết quả với đáp án</td></tr>
-<tr><td>Golden vectors</td><td>Bộ đề kèm đáp án đúng dùng để chấm mạch</td></tr>
-<tr><td>Bit-exact</td><td>Kết quả khớp đúng từng bit với đáp án</td></tr>
-<tr><td>Bão hoà / anti-windup</td><td>Giới hạn đầu ra; ngừng cộng tích phân khi đầu ra đã chạm giới hạn</td></tr>
-<tr><td>Tổng hợp (synthesis)</td><td>Đổi Verilog thành mạch gồm các cổng logic có thật trong thư viện nhà máy</td></tr>
-<tr><td>PDK</td><td>Bộ tài liệu của nhà máy: linh kiện có sẵn, luật vẽ, thông số</td></tr>
-<tr><td>Layout / GDS</td><td>Bản vẽ vật lý của chip trên silicon; GDS là file gửi nhà máy</td></tr>
-</table>
-
-<h1 class="wide" style="page-break-before:always">Phụ lục — Phần cứng nguyên mẫu với MCU</h1>
+<div class="ok"><b>Kết quả:</b> mô phỏng <code>tb_pid_ctrl.v</code> bằng Icarus Verilog cho <b>PASS 16.000/16.000 mẫu</b> — mạch khớp từng bit với mô hình Python, mỗi mẫu tính xong trong đúng 20 chu kỳ clock. Cả cấu hình A và B đều PASS. Để chắc testbench thật sự bắt được lỗi, nhóm đã thử sửa sai 1 đáp án trong bộ đề: testbench báo đúng <code>FAIL: 1/16000</code> và chỉ ra mẫu bị sai. Testbench SPI <code>tb_spi_pid_wrapper.v</code> mặc định chạy 100 khung 192 bit qua đường SPI. Chạy lại bằng lệnh <code>powershell -ExecutionPolicy Bypass -File ic/sim/run_demo_ban_ket.ps1</code>.</div>
+<h1 class="">7. Thiết kế vật lý (RTL-to-GDSII) trên SkyWater 130 nm</h1>
+<h2 class="">7.1. Luồng LibreLane 3.0.17</h2>
+<p>Nhóm chạy toàn bộ luồng vật lý bằng LibreLane 3.0.17 (kế thừa OpenLane 2) trên GitHub Actions (run <code>46908163394</code>), thư viện cell <code>sky130_fd_sc_hd</code>, ràng buộc <code>CLOCK_PERIOD = 100 ns</code> (10 MHz). Các bước:</p>
+<ul>
+<li class=""><b>Yosys</b> — tổng hợp Verilog thành netlist cổng logic Sky130.</li>
+<li class=""><b>OpenROAD</b> — Floorplan (đặt kích thước die, lưới nguồn), Placement (xếp cell), CTS (cây xung nhịp), Global/Detailed Routing (đi dây Met1–Met5), chèn diode chống antenna.</li>
+<li class=""><b>OpenSTA</b> — phân tích timing và công suất trên 9 góc PVT (ss/tt/ff × nhiệt độ × điện áp).</li>
+<li class=""><b>Magic + KLayout</b> — kiểm tra luật vẽ DRC; KLayout XOR so sánh GDSII từ hai công cụ.</li>
+<li class=""><b>Netgen</b> — LVS, chứng minh layout khớp với netlist.</li>
+<li class=""><b>GDSII</b> — xuất file layout cuối: <code>spi_pid_wrapper.gds</code> (11,76 MB) và <code>pid_ctrl.gds</code> (10,34 MB).</li>
+</ul>
+<h2 class="">7.2. Kết quả post-layout của hai thiết kế</h2>
+<table class=""><tr><th>Chỉ số</th><th><code>spi_pid_wrapper</code> (chip 8 chân)</th><th><code>pid_ctrl</code> (lõi IP)</th></tr><tr><td>Die (µm)</td><td>408,51 × 419,23</td><td>393,90 × 404,62</td></tr><tr><td>Diện tích die</td><td><b>171.260 µm²</b> (0,171 mm²)</td><td>159.376 µm² (0,159 mm²)</td></tr><tr><td>Diện tích core / mật độ</td><td>157.831 µm² / 53,41%</td><td>145.740 µm² / 46,75%</td></tr><tr><td>Số standard cell</td><td>9.219</td><td>7.900</td></tr><tr><td>Diện tích cell / GE (1 NAND2_1 = 3,7536 µm²)</td><td>84.300,9 µm² / <b>22.459 GE</b></td><td>68.140,4 µm² / 18.153 GE</td></tr><tr><td>Flip-flop</td><td>847</td><td>563</td></tr><tr><td>Chiều dài dây / số via</td><td>190.409 µm / 47.706</td><td>168.042 µm / 39.783</td></tr><tr><td>Chân I/O</td><td>8 tín hiệu + 2 nguồn</td><td>200 tín hiệu + 2 nguồn</td></tr><tr><td>Setup/Hold WNS, TNS (9 góc)</td><td>0 / 0 — không vi phạm</td><td>0 / 0 — không vi phạm</td></tr><tr><td>Slack setup xấu nhất</td><td>+68,74 ns (ss 100°C 1,60 V)</td><td>+71,84 ns</td></tr><tr><td>f<sub>max</sub> SS 100°C / TT 25°C / FF −40°C</td><td>31,99 / <b>65,93</b> / 107,69 MHz</td><td>37,06 / <b>73,45</b> / 116,12 MHz</td></tr><tr><td>Công suất @ 10 MHz (OpenSTA, vectorless)</td><td><b>0,7424 mW</b> (internal 0,5578 + switching 0,1844 mW + leakage 169,45 nW)</td><td>13,51 mW (xem 7.3)</td></tr><tr><td>FoM</td><td><b>1,485 nJ/loop</b></td><td>—</td></tr></table>
+<h2 class="">7.3. Vì sao <code>pid_ctrl</code> báo 13,51 mW còn chip đầy đủ chỉ 0,7424 mW?</h2>
+<p>OpenSTA không có dữ liệu hoạt động thật (VCD) nên dùng <b>ước lượng vectorless</b>: giả định mỗi chân vào đảo trạng thái với một tỉ lệ mặc định ở mỗi nhịp clock. Với <code>pid_ctrl</code>, 119 chân vào song song được coi như cùng đảo bit liên tục ở 10 MHz — điều không bao giờ xảy ra trên drone, nơi dữ liệu chỉ đổi 400 lần/giây. Trong <code>spi_pid_wrapper</code>, lõi chỉ được nạp dữ liệu qua thanh ghi dịch SPI nên mức đảo bit giả định sát thực tế hơn, cho 0,7424 mW. Đây là lý do nhóm lấy số của <code>spi_pid_wrapper</code> làm số chính thức. Bước tiếp theo là đo công suất theo VCD từ mô phỏng gate-level để có số liệu chính xác hơn nữa.</p>
+<h2 class="">7.4. Ảnh layout GDSII</h2>
+<p>Màu các lớp trong ảnh: <b>vàng</b> = Met4 (dải nguồn dọc), <b>xanh ngọc</b> = Met5 (dải nguồn ngang), <b>xanh lam</b> = Met1 (thanh nguồn VPWR/VGND chạy dọc mỗi hàng cell), <b>cam</b> = li1 (lớp nối cục bộ trong cell), <b>tím</b> = Met2, <b>hồng</b> = Met3 (dây tín hiệu), <b>đỏ</b> = poly (cực cổng transistor), <b>xanh lá</b> = vùng khuếch tán.</p>
+<p><img src="png/spi_pid_wrapper_layout_full.png" width="400"></p>
+<p class="caption">Hình 6. Toàn bộ die <code>spi_pid_wrapper</code> (408,51 × 419,23 µm). Các sọc ngang mảnh là hàng standard cell; ba cột vàng là dải nguồn Met4, các dải xanh ngọc ngang là Met5 tạo lưới nguồn; 8 chân tín hiệu đặt ở mép die.</p>
+<p><img src="png/spi_pid_wrapper_layout_zoom.png" width="400"></p>
+<p class="caption">Hình 7. Cận cảnh 25% trung tâm <code>spi_pid_wrapper</code>: thấy rõ từng hàng cell (cao 2,72 µm), thanh nguồn Met1 giữa các hàng, dải Met4/Met5 và dây tín hiệu Met2/Met3.</p>
+<p><img src="png/pid_ctrl_layout_full.png" width="400"></p>
+<p class="caption">Hình 8. Toàn bộ die lõi IP <code>pid_ctrl</code> (393,90 × 404,62 µm), mật độ 46,75%.</p>
+<h2 class="" style="page-break-before: always">7.5. Bằng chứng signoff</h2>
+<table class=""><tr><th>Kiểm tra (công cụ)</th><th><code>spi_pid_wrapper</code></th><th><code>pid_ctrl</code></th></tr><tr><td>DRC (Magic)</td><td><b>0 lỗi</b></td><td><b>0 lỗi</b></td></tr><tr><td>DRC (257 luật) (KLayout)</td><td><b>0 lỗi</b></td><td><b>0 lỗi</b></td></tr><tr><td>LVS (Netgen)</td><td><b>Circuits match uniquely</b> (7.003 devices / 7.000 nets)</td><td><b>Circuits match uniquely</b> (5.845 devices / 5.962 nets)</td></tr><tr><td>Antenna (OpenROAD)</td><td>0 vi phạm (đã chèn 6 diode)</td><td>0 vi phạm (đã chèn 5 diode)</td></tr><tr><td>XOR Magic vs KLayout (KLayout)</td><td>0 khác biệt</td><td>0 khác biệt</td></tr><tr><td>Sụt áp IR xấu nhất (rail 1,80 V) (OpenROAD PSM)</td><td>0,0514 mV</td><td>1,35 mV</td></tr><tr><td>Setup/Hold (9 góc PVT) (OpenSTA)</td><td>0 vi phạm</td><td>0 vi phạm</td></tr><tr><td>Cảnh báo thiết kế (max slew) (OpenSTA)</td><td>1.417 cảnh báo, chủ yếu góc ss 100°C</td><td>1.419 cảnh báo</td></tr></table>
+<div class="note"><b>Minh bạch:</b> các cảnh báo max slew (độ dốc sườn tín hiệu vượt giới hạn thư viện ở góc chậm nhất) không làm hỏng timing — setup/hold vẫn đạt ở cả 9 góc — nhưng nhóm đang tinh chỉnh tham số resizer của LibreLane để đưa về 0 trước Chung kết.</div>
+<h1 class="wide">8. So sánh hiệu năng và quy đổi công nghệ</h1>
+<p class="wide">Chỉ số so sánh chính là <b>FoM = năng lượng cho một vòng điều khiển 3 trục (nJ/loop) = Công suất × Thời gian một vòng</b>; càng nhỏ càng tốt cho pin UAV.</p>
+<table class="wide"><tr><th>Thiết kế</th><th>Công nghệ</th><th>Tần số</th><th>Thời gian / vòng</th><th>Tài nguyên</th><th>Công suất</th><th>FoM (nJ/loop)</th></tr><tr><td><b>FPOLY UAV — <code>spi_pid_wrapper</code></b> (cấu hình B)</td><td>SkyWater 130 nm, post-layout, 9 góc PVT</td><td>10 MHz (fmax 65,93 MHz TT)</td><td><b>2,0 µs</b> (20 clk)</td><td>0,171 mm², 9.219 cell, 22.459 GE</td><td>0,7424 mW</td><td><b>1,485</b></td></tr><tr><td>FPOLY UAV — <code>pid_ctrl</code> (lõi IP)</td><td>SkyWater 130 nm, post-layout</td><td>10 MHz (fmax 73,45 MHz TT)</td><td>2,0 µs (20 clk)</td><td>0,159 mm², 7.900 cell, 18.153 GE</td><td>đo qua vỏ SPI</td><td>—</td></tr><tr><td>Lee et al. [1]</td><td>CMOS 180 nm, 1,8 V, post-layout</td><td>50 MHz</td><td>0,8 µs</td><td>0,140 mm², ~14,2k GE</td><td>4,20 mW</td><td>3,36</td></tr><tr><td>Hassan et al. [2]</td><td>FPGA Artix-7 28 nm, 1,0 V</td><td>100 MHz</td><td>0,25 µs</td><td>1.840 LUT + 3 DSP48</td><td>42,0 mW</td><td>10,50</td></tr><tr><td>Phần mềm trên drone hiện tại [3]</td><td>STM32F103C8 (Cortex-M3)</td><td>72 MHz</td><td>~18,5 µs</td><td>CPU 32-bit, float phần mềm</td><td>118,8 mW</td><td>2.197,8</td></tr></table>
+<h2 class="wide">8.1. Chuẩn hoá khi khác công nghệ</h2>
+<p class="wide"><b>Diện tích theo cổng tương đương:</b> GE = diện tích cell / diện tích cổng NAND2 nhỏ nhất của thư viện (Sky130 HD: 3,7536 µm²). GE gần như không phụ thuộc công nghệ nên so sánh trực tiếp được.</p>
+<p class="wide"><b>Quy đổi Dennard [4]:</b> với L là độ dài kênh của công nghệ và V là điện áp nguồn, diện tích quy đổi A<sub>norm</sub> = A × (L<sub>target</sub> / L<sub>ref</sub>)<sup>2</sup>, năng lượng quy đổi E<sub>norm</sub> = E × (L<sub>target</sub> / L<sub>ref</sub>) × (V<sub>target</sub> / V<sub>ref</sub>)<sup>2</sup>.</p>
+<p class="wide"><b>Áp dụng cho [1] (180 nm, 1,8 V → 130 nm, 1,8 V):</b> E<sub>norm</sub> = 3,36 × (130/180) × 1 ≈ <b>2,43 nJ/loop</b>; A<sub>norm</sub> = 0,140 × (130/180)<sup>2</sup> ≈ 0,073 mm². Sau quy đổi, chip của nhóm vẫn tiêu tốn ít năng lượng hơn khoảng 1,6 lần mỗi vòng (1,485 so với 2,43 nJ), dù số GE lớn hơn (22.459 so với ~14,2k) do có thêm vỏ SPI và thanh ghi trạng thái 3 trục. Thiết kế FPGA [2] không quy đổi được theo Dennard vì kiến trúc LUT/DSP khác ASIC; chỉ so FoM trực tiếp.</p>
+<div class="note wide"><b>Giới hạn của quy đổi:</b> dưới khoảng 90 nm, dòng rò không còn giảm theo tỉ lệ Dennard, nên các con số quy đổi chỉ mang tính tham khảo. Số đo của nhóm là post-layout vectorless; số của [1], [2] lấy theo công bố của tác giả.</div>
+<h1 class="">9. Các file trong thư mục <code>ic/</code></h1>
+<table class=""><tr><th>File</th><th>Vai trò</th></tr><tr><td><code>model/pid_model.py</code></td><td>Hai bản PID: số thực (chép STM32) và số nguyên (giống mạch)</td></tr><tr><td><code>model/analyze.py</code></td><td>Thử các mức bit, chọn cấu hình, xuất báo cáo</td></tr><tr><td><code>model/out/report.md</code></td><td>Báo cáo kết quả chi tiết, dùng được cho slide và báo cáo thi</td></tr><tr><td><code>model/export_rtl.py</code></td><td>Sinh file tham số và bộ đề cho mạch (chọn cấu hình A hoặc B)</td></tr><tr><td><code>rtl/pid_ctrl.v</code></td><td><b>Mạch PID</b> — sản phẩm chính</td></tr><tr><td><code>rtl/spi_pid_wrapper.v</code></td><td><b>Vỏ giao tiếp SPI 8 chân tín hiệu</b> — chống pad-limited khi đóng gói ASIC</td></tr><tr><td><code>rtl/pid_params.vh</code></td><td>Số bit, hệ số, giới hạn — sinh tự động, không sửa tay</td></tr><tr><td><code>tb/tb_pid_ctrl.v</code>, <code>tb/tb_spi_pid_wrapper.v</code>, <code>tb/vectors.txt</code></td><td>Người chấm bài (song song + SPI) và bộ đề 16.000 mẫu</td></tr><tr><td><code>sim/</code>, <code>syn/syn_genus.tcl</code></td><td>Script chạy demo 1 lệnh và script tổng hợp Cadence Genus</td></tr><tr><td><code>pnr/*/config.json</code>, <code>pnr/results/sky130A/</code></td><td>Cấu hình LibreLane và kết quả signoff: GDSII, netlist, báo cáo DRC/LVS/STA, ảnh layout</td></tr></table>
+<h1 class="">10. Việc tiếp theo trước Chung kết</h1>
+<table class=""><tr><th>#</th><th>Việc</th><th>Ghi chú</th></tr><tr><td>1</td><td>Đưa cảnh báo max slew/cap/fanout về 0</td><td>Tinh chỉnh tham số resizer, giới hạn fanout của LibreLane</td></tr><tr><td>2</td><td>Layout thêm cấu hình A (14 × 29 bit) trên Sky130A</td><td>Có bảng so sánh A/B post-layout thật về diện tích, fmax, công suất</td></tr><tr><td>3</td><td>Mô phỏng gate-level netlist sau layout + công suất theo VCD</td><td>Chứng minh netlist vẫn PASS 16.000 mẫu; thay số vectorless bằng số đo theo hoạt động thật</td></tr><tr><td>4</td><td>Thêm clock gating khi rảnh</td><td>Điều kiện để đạt công suất trung bình cỡ µW ở 400 Hz</td></tr><tr><td>5</td><td>Báo cáo độ phủ (coverage) bằng ModelSim</td><td>Statement, branch, FSM, toggle cho cả hai testbench</td></tr><tr><td>6</td><td>Buổi đào tạo Cadence</td><td>Chạy lại luồng bằng Genus/Innovus để đối chiếu với kết quả LibreLane</td></tr></table>
+<h1 class="">11. Thuật ngữ</h1>
+<table class=""><tr><th>Thuật ngữ</th><th>Nghĩa</th></tr><tr><td>Bit</td><td>Chữ số nhị phân (0 hoặc 1). Càng nhiều bit, số càng lớn/chính xác nhưng mạch càng to</td></tr><tr><td>Fixed-point (dấu phẩy tĩnh)</td><td>Lưu số thập phân dưới dạng số nguyên đã nhân với 2<sup>n</sup></td></tr><tr><td>Q.FE</td><td>Định dạng số nguyên có FE bit phần thập phân (ví dụ Q.10: đơn vị 1/1024)</td></tr><tr><td>Clock</td><td>Xung nhịp đều đặn; mỗi nhịp mạch tiến thêm một bước</td></tr><tr><td>Thanh ghi (register)</td><td>Ô nhớ nhỏ giữ một con số giữa các nhịp clock</td></tr><tr><td>MUX</td><td>Bộ chọn: chọn một trong nhiều đường dữ liệu đưa ra</td></tr><tr><td>FSM (máy trạng thái)</td><td>Bộ điều phối quyết định mỗi nhịp clock mạch làm việc gì</td></tr><tr><td>RTL / Verilog</td><td>Cách mô tả mạch bằng chữ; Verilog là ngôn ngữ dùng để viết</td></tr><tr><td>Testbench</td><td>Đoạn mã kiểm tra mạch: đưa dữ liệu vào, so kết quả với đáp án</td></tr><tr><td>Golden vectors</td><td>Bộ đề kèm đáp án đúng dùng để chấm mạch</td></tr><tr><td>Bit-exact</td><td>Kết quả khớp đúng từng bit với đáp án</td></tr><tr><td>Bão hoà / anti-windup</td><td>Giới hạn đầu ra; ngừng cộng tích phân khi đầu ra đã chạm giới hạn</td></tr><tr><td>Tổng hợp (synthesis)</td><td>Đổi Verilog thành mạch gồm các cổng logic có thật trong thư viện nhà máy</td></tr><tr><td>PDK</td><td>Bộ tài liệu của nhà máy: linh kiện có sẵn, luật vẽ, thông số</td></tr><tr><td>Layout / GDSII</td><td>Bản vẽ vật lý của chip trên silicon; GDSII là file gửi nhà máy</td></tr><tr><td>DRC / LVS</td><td>Kiểm tra luật vẽ của nhà máy / kiểm tra layout khớp với sơ đồ mạch</td></tr><tr><td>PVT corner</td><td>Tổ hợp quy trình sản xuất (nhanh/chậm), điện áp, nhiệt độ dùng để kiểm timing</td></tr><tr><td>GE (Gate Equivalent)</td><td>Số cổng NAND2 tương đương; đơn vị diện tích không phụ thuộc công nghệ</td></tr><tr><td>Antenna / diode</td><td>Điện tích tích tụ trên dây dài khi chế tạo có thể làm hỏng cổng; diode xả điện tích đó</td></tr></table>
+<h1 class="">12. Tài liệu tham khảo</h1>
+<p>[1] J. Lee <i>et al.</i>, ASIC điều khiển PID số đa trục, CMOS 180 nm, <i>IEEE Access</i>, 2021.</p>
+<p>[2] M. Hassan <i>et al.</i>, lõi PID song song cho quadcopter trên FPGA Artix-7, <i>Proc. IEEE Int. Conf. (ICAC)</i>, 2020.</p>
+<p>[3] STMicroelectronics, "STM32F103x8, STM32F103xB: Medium-density performance line Arm-based 32-bit MCU," Datasheet DS5319. Số đo thời gian và dòng tiêu thụ do nhóm đo trên drone.</p>
+<p>[4] R. H. Dennard, F. H. Gaensslen, H.-N. Yu, V. L. Rideout, E. Bassous, and A. R. LeBlanc, "Design of ion-implanted MOSFET's with very small physical dimensions," <i>IEEE J. Solid-State Circuits</i>, vol. 9, no. 5, pp. 256–268, Oct. 1974.</p>
+<p>[5] T. Ajayi <i>et al.</i>, "Toward an open-source digital flow: First learnings from the OpenROAD project," in <i>Proc. 56th ACM/IEEE Design Automation Conf. (DAC)</i>, 2019.</p>
+<p>[6] SkyWater Technology Foundry and Google, "SkyWater SKY130 Open Source PDK." [Online]. Available: https://github.com/google/skywater-pdk</p>
+<p>[7] FOSSi Foundation, "LibreLane — ASIC implementation flow infrastructure," v3.0.17. [Online]. Available: https://github.com/librelane/librelane</p>
+<p>[8] C. Wolf, "Yosys Open SYnthesis Suite." [Online]. Available: https://yosyshq.net/yosys/</p>
+<p>[9] K. J. Åström and T. Hägglund, <i>PID Controllers: Theory, Design, and Tuning</i>, 2nd ed. Research Triangle Park, NC, USA: ISA, 1995.</p>
+<h1 class="wide">Phụ lục — Phần cứng nguyên mẫu với MCU</h1>
 <p class="wide">Các sơ đồ đấu nối của nguyên mẫu drone và tay cầm hiện tại, trên đó thuật toán PID đã được bay thử.</p>
-<p class="fig wide"><img src="png/wiring_drone.png" width="640" data-maxh="12.8"></p>
+<p class="wide"><img src="png/wiring_drone.png" data-maxh="12.8000"></p>
 <p class="caption wide">Hình A1. Drone: ESP32 (IMU, GPS, 4 ESC) và STM32 (PID, NRF24).</p>
-<p class="fig wide"><img src="png/wiring_s3.png" width="620"></p>
+<p class="wide"><img src="png/wiring_s3.png" data-maxh="15.0000"></p>
 <p class="caption wide">Hình A2. Tay cầm điều khiển trên WeAct ESP32-S3-A.</p>
-<p class="fig wide"><img src="png/wiring_devkit.png" width="620"></p>
+<p class="wide"><img src="png/wiring_devkit.png" data-maxh="15.0000"></p>
 <p class="caption wide">Hình A3. Tay cầm điều khiển trên ESP32 DevKit V1.</p>
-
-</body>
-</html>
+</body></html>

@@ -12,6 +12,12 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 PNG_DIR = os.path.join(HERE, 'png')
 PNR_DIR = os.path.abspath(os.path.join(HERE, '..', 'pnr', 'results', 'sky130A'))
+GDS_PKG_DIR = os.path.abspath(os.path.join(HERE, '..', '..', '03_THIET_KE_VAT_LY_SKY130A_GDSII'))
+
+
+def layout_png(design, name):
+    repo = os.path.join(PNR_DIR, f'sky130-{design}-signoff', 'images', name)
+    return repo if os.path.exists(repo) else os.path.join(GDS_PKG_DIR, design, name)
 HTML_OUT = os.path.join(HERE, 'FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.html')
 PDF_OUT = os.path.join(HERE, 'FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.pdf')
 EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -36,9 +42,9 @@ def build_html():
     b64_drone = img_b64('wiring_drone.png')
     b64_s3 = img_b64('wiring_s3.png')
     b64_wave = img_b64('waveform_zoom.png')
-    b64_gds_wrap_full = img_b64_path(os.path.join(PNR_DIR, 'sky130-spi_pid_wrapper-signoff', 'images', 'spi_pid_wrapper_layout_full.png'))
-    b64_gds_wrap_zoom = img_b64_path(os.path.join(PNR_DIR, 'sky130-spi_pid_wrapper-signoff', 'images', 'spi_pid_wrapper_layout_zoom.png'))
-    b64_gds_core_full = img_b64_path(os.path.join(PNR_DIR, 'sky130-pid_ctrl-signoff', 'images', 'pid_ctrl_layout_full.png'))
+    b64_gds_wrap_full = img_b64_path(layout_png('spi_pid_wrapper', 'spi_pid_wrapper_layout_full.png'))
+    b64_gds_wrap_zoom = img_b64_path(layout_png('spi_pid_wrapper', 'spi_pid_wrapper_layout_zoom.png'))
+    b64_gds_core_full = img_b64_path(layout_png('pid_ctrl', 'pid_ctrl_layout_full.png'))
 
     html = f"""<!DOCTYPE html>
 <html lang="vi">
@@ -546,7 +552,7 @@ def build_html():
         <div class="card-title">2. Hạn chế của MCU truyền thống (STM32F103C8) &amp; Giải pháp Silicon</div>
         <ul class="clean">
           <li>Hiện tại chip <b>STM32F103C8 (72 MHz, không FPU)</b> phải giả lập phép tính <code>float32</code> bằng phần mềm, tốn ~18,5 µs và tiêu thụ <b>118,8 mW</b> (<code>2.197,8 nJ/loop</code>).</li>
-          <li><b>Giải pháp của nhóm:</b> Thay thế hoàn toàn khối <code>UpdatePid() + Mixer</code> bằng <b>chip <code>spi_pid_wrapper</code> / <code>pid_ctrl</code> (Sky130A)</b> — tính xong cả 3 trục trong <b>2,0 µs (@ 10 MHz)</b> chỉ với <b>0,742 mW</b> (<code>1,485 nJ/loop</code>, trung bình <b>0,76 µW</b> ở 400 Hz).</li>
+          <li><b>Giải pháp của nhóm:</b> Thay thế hoàn toàn khối <code>UpdatePid() + Mixer</code> bằng <b>chip <code>spi_pid_wrapper</code> / <code>pid_ctrl</code> (Sky130A)</b> — tính xong cả 3 trục trong <b>2,0 µs (@ 10 MHz)</b> chỉ với <b>0,742 mW</b> (<code>1,485 nJ/loop</code>; có thể đạt trung bình <b>~0,76 µW</b> ở 400 Hz khi thêm Clock Gating).</li>
         </ul>
       </div>
     </div>
@@ -765,7 +771,7 @@ def build_html():
           <td><b>SkyWater 130 nm (sky130A)</b><br/><span class="tag-pill">Post-Layout GDSII · 9 PVT Corners</span></td>
           <td><b>10 MHz</b><br/><span style="font-size:7.6pt;">(fmax 65,9 MHz TT)</span></td>
           <td><b>0,171 mm²</b><br/><span style="font-size:7.6pt;">(9.219 cells · 22.459 GE)</span></td>
-          <td><b>0,742 mW</b><br/><span style="font-size:7.6pt;">(Avg 0,76 µW @ 400Hz)</span></td>
+          <td><b>0,742 mW</b><br/><span style="font-size:7.6pt;">(Avg ~0,76 µW* khi ICG)</span></td>
           <td><b>2,0 µs / loop</b><br/><span style="font-size:7.6pt;">(500 kLoops/s)</span></td>
           <td><b>1,485 nJ/loop</b><br/><span style="font-size:7.6pt; color:#1f7a3f;">(Tiết kiệm ~1.480×)</span></td>
         </tr>
@@ -975,7 +981,7 @@ def build_html():
 <!-- ========================================================= SLIDE 10 (NEW): EMBEDDED VIDEO DEMO (1m45s <= 3 min) ========================================================= -->
 <section class="slide" style="background: linear-gradient(135deg, #0d192b 0%, #162944 100%); color: #ffffff; padding: 7mm 14mm 6mm 14mm;">
   <div>
-    <div class="kicker" style="color: #f6ad55;">PHẦN 8 · VIDEO MÔ TẢ DỰ ÁN &amp; QUÁ TRÌNH THỰC HIỆN (1 PHÚT 45 GIÂY ≤ 3 PHÚT)</div>
+    <div class="kicker" style="color: #f6ad55;">PHẦN 8 · VIDEO MÔ TẢ DỰ ÁN &amp; QUÁ TRÌNH THỰC HIỆN (2 PHÚT 44 GIÂY ≤ 3 PHÚT)</div>
     <h2 class="slide-title" style="color: #ffffff; font-size: 18pt; margin-bottom: 0;">Video Demo: Hệ thống UAV · Bit-Exact 16k · Sky130A GDSII (0 DRC · LVS PASS)</h2>
   </div>
 
@@ -983,18 +989,18 @@ def build_html():
   <div style="position: relative; width: 213.8mm; height: 120.3mm; margin: 1.5mm auto 1mm auto; background: #070d17; border: 2px solid #f6ad55; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
     <div style="font-size: 14pt; font-weight: 800; color: #f6ad55; margin-bottom: 2mm;">▶ VIDEO DEMO KỸ THUẬT ĐƯỢC NHÚNG TRỰC TIẾP TRONG FILE .PPTX</div>
     <div style="font-size: 10pt; color: #cbd5e1; max-width: 170mm; line-height: 1.4;">
-      <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (1920×1080 H.264 · 1 phút 45 giây)<br/>
+      <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (1920×1080 H.264 · 2 phút 44 giây · lời bình tiếng Việt + phụ đề)<br/>
       Nhấp nút Play trên trình phát video trong PowerPoint để phát trực tiếp toàn bộ 6 phân cảnh.
     </div>
   </div>
 
   <div style="display:grid; grid-template-columns: repeat(6, 1fr); gap: 2mm; margin-bottom: 1.5mm;">
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:00–0:15</b> Mở đầu &amp; Thành phố Xanh</div>
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:15–0:32</b> Drone + Kiến trúc 1-Mul</div>
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:32–0:50</b> Sim 16k PASS + Wave</div>
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:50–1:15</b> Sky130A GDSII &amp; DRC/LVS</div>
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:15–1:33</b> So sánh PPA &amp; FoM</div>
-    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:33–1:45</b> Tổng kết &amp; Chung kết</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:00–0:29</b> Mở đầu &amp; Thành phố Xanh</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">0:29–1:01</b> Drone + Kiến trúc 1-Mul</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:01–1:27</b> Sim 16k PASS + Wave</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:27–1:59</b> Sky130A GDSII &amp; DRC/LVS</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">1:59–2:25</b> So sánh PPA &amp; FoM</div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:5px; padding:1.2mm 2mm; font-size:7.6pt; color:#e2e8f0;"><b style="color:#f6ad55;">2:25–2:44</b> Tổng kết &amp; Chung kết</div>
   </div>
 
   <div class="slide-footer" style="border-top-color: rgba(255,255,255,0.18); color: #a0aec0;">
@@ -1029,10 +1035,10 @@ def build_html():
         <b>Phát ngay trong 1 click, nhúng trực tiếp vào file trình chiếu:</b>
       </p>
       <ul class="clean">
-        <li>Video <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (1 phút 45 giây) nhúng trực tiếp tại <b>Slide 10</b> của file <code>.pptx</code>, phát offline không phụ thuộc mạng.</li>
-        <li><b>0:00–0:32:</b> Ý tưởng Thành phố Xanh + Drone &amp; Kiến trúc 1 bộ nhân.</li>
-        <li><b>0:32–1:15:</b> Chạy Testbench 16k + Zoom Layout <b>Sky130A GDSII (0 DRC · LVS PASS)</b>.</li>
-        <li><b>1:15–1:45:</b> Biểu đồ FoM (`1,485 nJ/loop`) &amp; Lộ trình Chung kết.</li>
+        <li>Video <code>FPOLY_UAV_Demo_Ban_Ket_1080p.mp4</code> (2 phút 44 giây, có lời bình + phụ đề) nhúng trực tiếp tại <b>Slide 10</b> của file <code>.pptx</code>, phát offline không phụ thuộc mạng.</li>
+        <li><b>0:00–1:01:</b> Ý tưởng Thành phố Xanh + Drone &amp; Kiến trúc 1 bộ nhân.</li>
+        <li><b>1:01–1:59:</b> Chạy Testbench 16k + Zoom Layout <b>Sky130A GDSII (0 DRC · LVS PASS)</b>.</li>
+        <li><b>1:59–2:44:</b> Biểu đồ FoM (`1,485 nJ/loop`) &amp; Lộ trình Chung kết.</li>
       </ul>
     </div>
 
@@ -1106,7 +1112,7 @@ def build_html():
       <div>
         <div style="font-size:13pt; font-weight:800; color:#141c2b; margin-bottom:2.5mm;">Video &amp; demo</div>
         <ul class="check-list">
-          <li><b>Video ≤ 3 phút nhúng trong .pptx:</b> Video 1080p dài <b>1 phút 45 giây</b> đã nhúng trực tiếp tại <b>Slide 10</b> (đúng hạn 03/12/2026).</li>
+          <li><b>Video ≤ 3 phút nhúng trong .pptx:</b> Video 1080p dài <b>2 phút 44 giây</b> (lời bình tiếng Việt, phụ đề) đã nhúng trực tiếp tại <b>Slide 10</b> (đúng hạn 03/12/2026).</li>
           <li><b>Design chạy, khớp golden model:</b> Đạt <b>Bit-Exact PASS 16.000/16.000 mẫu</b> + kiểm chứng Fault Injection.</li>
           <li><b>Phóng to, chữ đọc được:</b> Waveform, Log terminal, ảnh GDSII Full/Zoom 25% và bảng số liệu rõ nét.</li>
           <li><b>Đúng định dạng BTC, nộp sớm:</b> Đủ <code>.pptx</code> có video nhúng trực tiếp + file báo cáo thiết kế vật lý chi tiết.</li>
@@ -1179,14 +1185,14 @@ def build_html():
             <td>Duy trì thanh ghi khi ở <code>S_IDLE</code> (99,92%)</td>
           </tr>
           <tr class="our-row">
-            <td><b>Tổng @ 10 MHz / Avg @ 400 Hz</b></td>
-            <td><b>0,7424 mW</b> / <b>0,76 µW</b></td>
+            <td><b>Tổng @ 10 MHz / Avg @ 400 Hz*</b></td>
+            <td><b>0,7424 mW</b> / <b>~0,76 µW*</b></td>
             <td><b>100%</b></td>
             <td><b>FoM = 1,485 nJ/loop</b> (20 clk = 2,0 µs)</td>
           </tr>
         </table>
         <ul class="clean">
-          <li><b>Tại sao tiết kiệm ~1.480× so với STM32F103C8?</b> Khi ở <code>S_IDLE</code> (99,92% thời gian), đầu vào bộ nhân đứng yên tuyệt đối; 1 vòng lặp chỉ tốn <code>0,7424 mW × 2,0 µs = 1,485 nJ</code> (so với <code>118,8 mW × 18,5 µs = 2.197,8 nJ</code> trên STM32).</li>
+          <li><b>Tại sao tiết kiệm ~1.480× so với STM32F103C8?</b> 1 vòng lặp chỉ tốn <code>0,7424 mW × 2,0 µs = 1,485 nJ</code> (so với <code>2.197,8 nJ</code> trên STM32). <i>*Ghi chú:</i> mức <code>~0,76 µW</code> @ 400 Hz đạt được khi thêm Clock Gating (ICG) ở Vòng Chung kết (bản hiện tại clock vẫn chạy khi <code>S_IDLE</code>).</li>
         </ul>
       </div>
       <div class="card-dark" style="font-size:8.6pt;">

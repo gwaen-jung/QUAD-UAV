@@ -1,12 +1,12 @@
-# export_pptx_with_video.ps1
+﻿# export_pptx_with_video.ps1
 # Xuat bo 14 slide PNG 2K thanh FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.pptx (16:9)
 # va nhung truc tiep video FPOLY_UAV_Demo_Ban_Ket_1080p.mp4 vao Slide 10 (SaveWithDocument = True).
 
 param(
-    [string]$SlidesDir = "D:\TRIAD_PROJECT\Projects\QUAD-UAV\ic\doc\.tmp_slides_png",
-    [string]$VideoPath = "D:\TRIAD_PROJECT\Projects\QUAD-UAV\ic\doc\FPOLY_UAV_Demo_Ban_Ket_1080p.mp4",
-    [string]$OutPptx   = "D:\TRIAD_PROJECT\Projects\QUAD-UAV\ic\doc\FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.pptx",
-    [string]$PreviewSlide10 = "D:\TRIAD_PROJECT\Projects\QUAD-UAV\ic\doc\.tmp_slides_png\pptx_slide10_verify.png"
+    [string]$SlidesDir = (Join-Path $PSScriptRoot ".tmp_slides_png"),
+    [string]$VideoPath = (Join-Path $PSScriptRoot "FPOLY_UAV_Demo_Ban_Ket_1080p.mp4"),
+    [string]$OutPptx   = (Join-Path $PSScriptRoot "FPOLY_UAV_Bao_Cao_Ban_Ket_Slides.pptx"),
+    [string]$PreviewSlide10 = (Join-Path $PSScriptRoot ".tmp_slides_png\pptx_slide10_verify.png")
 )
 
 $ErrorActionPreference = "Stop"
@@ -79,3 +79,11 @@ Write-Host ("PPTX verified: {0} slides, {1} media files" -f $slides.Count, $medi
 $media | Select-Object FullName, @{N='MB';E={[math]::Round($_.Length/1MB,2)}} | Format-Table -AutoSize
 $zip.Dispose()
 Write-Host ("Final PPTX size: {0:N2} MB" -f ((Get-Item $OutPptx).Length / 1MB))
+
+# Kiem tra video nhung co am thanh that (stream aac) bang ffprobe neu co
+$ffprobe = Get-Command ffprobe -ErrorAction SilentlyContinue
+if ($ffprobe) {
+    $streams = & $ffprobe.Source -v error -show_entries stream=codec_type,codec_name -of csv=p=0 $VideoPath
+    Write-Host ("Video streams: {0}" -f ($streams -join "; "))
+    if (-not ($streams -match "aac")) { Write-Warning "Video khong co stream AAC!" }
+}

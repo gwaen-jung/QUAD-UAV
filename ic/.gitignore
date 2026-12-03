@@ -1,11 +1,17 @@
 # San pham mo phong
 sim/work/
+sim/work_cov/
 sim/*.vvp
 sim/*.vcd
 sim/transcript
 sim/xcelium.d/
 sim/xrun.*
 sim/*.wlf
+sim/reports/*.ucdb
+sim/reports/*.vvp
+sim/reports/*.dat
+sim/reports/annotated/
+sim/reports/.tmp_fi/
 
 # Python
 __pycache__/

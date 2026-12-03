@@ -1,0 +1,5 @@
+----------------------------------------------------------------
+7 kich ban, 16000 mau, do tre toi da 20 chu ky clock / mau
+PASS: 16000/16000 mau khop bit-exact voi mo hinh Python
+----------------------------------------------------------------
+ic/tb/tb_pid_ctrl.v:106: $finish called at 31492100000 (1ps)

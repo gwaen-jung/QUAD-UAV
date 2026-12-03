@@ -1,10 +1,10 @@
-"""Tao Video Demo ky thuat 1080p chuan H.264/AAC (1 phut 45 giay <= 3 phut) cho Vong Ban ket.
+"""Tao Video Demo ky thuat 1080p H.264/AAC co loi binh tieng Viet (edge-tts), nhac nen va phu de (<= 2 phut 45 giay).
 
 Su dung Pillow + TrueType fonts (Segoe UI, Consolas) de hien thi tieng Viet sac net
 va imageio-ffmpeg (libx264 + aac + faststart) de dam bao phat muot trong PowerPoint.
 
 Chay:
-  C:\\Users\\trung\\.platformio\\penv\\Scripts\\python.exe ic/doc/build_demo_video.py
+  python build_demo_video.py [--real-drone-clip clip.mp4] [--save-samples thu_muc]
 """
 import argparse
 import os
@@ -17,6 +17,13 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 PNG_DIR = os.path.join(HERE, "png")
 PNR_DIR = os.path.abspath(os.path.join(HERE, "..", "pnr", "results", "sky130A"))
+# Goi ban giao: anh layout nam o 03_THIET_KE_VAT_LY_SKY130A_GDSII/<design>/
+GDS_PKG_DIR = os.path.abspath(os.path.join(HERE, "..", "..", "03_THIET_KE_VAT_LY_SKY130A_GDSII"))
+
+
+def layout_png(design: str, name: str) -> str:
+    repo = os.path.join(PNR_DIR, f"sky130-{design}-signoff", "images", name)
+    return repo if os.path.exists(repo) else os.path.join(GDS_PKG_DIR, design, name)
 OUT_MP4 = os.path.join(HERE, "FPOLY_UAV_Demo_Ban_Ket_1080p.mp4")
 
 W, H = 1920, 1080
@@ -86,9 +93,9 @@ ASSETS = {
     "fsm": load_img(os.path.join(PNG_DIR, "fsm_timeline.png")),
     "step_roll": load_img(os.path.join(PNG_DIR, "step_roll.png")),
     "waveform": load_img(os.path.join(PNG_DIR, "waveform_zoom.png")),
-    "gds_wrap_full": load_img(os.path.join(PNR_DIR, "sky130-spi_pid_wrapper-signoff", "images", "spi_pid_wrapper_layout_full.png")),
-    "gds_wrap_zoom": load_img(os.path.join(PNR_DIR, "sky130-spi_pid_wrapper-signoff", "images", "spi_pid_wrapper_layout_zoom.png")),
-    "gds_core_full": load_img(os.path.join(PNR_DIR, "sky130-pid_ctrl-signoff", "images", "pid_ctrl_layout_full.png")),
+    "gds_wrap_full": load_img(layout_png("spi_pid_wrapper", "spi_pid_wrapper_layout_full.png")),
+    "gds_wrap_zoom": load_img(layout_png("spi_pid_wrapper", "spi_pid_wrapper_layout_zoom.png")),
+    "gds_core_full": load_img(layout_png("pid_ctrl", "pid_ctrl_layout_full.png")),
 }
 
 
@@ -322,7 +329,7 @@ def render_scene_4(local_t: float, dur: float, global_t: float, total_dur: float
         ("Netgen LVS (spi_pid_wrapper)", "PASS · 7.003 devices / 7.000 nets"),
         ("Netgen LVS (pid_ctrl IP)", "PASS · 5.845 devices / 5.962 nets"),
         ("Antenna Check & KLayout XOR", "0 vi phạm · 0 khác biệt"),
-        ("Multi-Corner STA (9 PVT)", "Setup/Hold WNS = 0 · fmax 65,9 MHz (TT)"),
+        ("Multi-Corner STA (9 PVT)", "WNS = 0 · fmax 65,9 MHz (TT)"),
         ("IR Drop Rail 1,80 V", "0,051 mV (0,003%) — 0 vi phạm"),
     ]
     gy = 220
@@ -330,7 +337,7 @@ def render_scene_4(local_t: float, dur: float, global_t: float, total_dur: float
         if local_t >= idx * 0.7:
             d.rounded_rectangle([1080, gy, W - 100, gy + 50], radius=8, fill=(15, 45, 36), outline=(22, 163, 74), width=1)
             d.text((1098, gy + 11), f"[OK]  {k}", font=FONTS["small_b"], fill=(248, 250, 252))
-            d.text((1420, gy + 11), v, font=FONTS["small_b"], fill=(74, 222, 128))
+            d.text((1485, gy + 11), v, font=FONTS["small_b"], fill=(74, 222, 128))
         gy += 58
 
     # Right bottom: pid_ctrl core preview + stats
@@ -370,7 +377,7 @@ def render_scene_5(local_t: float, dur: float, global_t: float, total_dur: float
     cw = (W - 140 - 40) // 3
     cards = [
         ("Công suất Active @ 10 MHz", "Internal: 0,558 mW · Switching: 0,184 mW\nLeakage: 169,4 nW · Tổng: 0,742 mW", (59, 130, 246)),
-        ("Công suất Trung bình @ 400 Hz", "Duty Cycle chỉ 0,08% (2 µs / 2.500 µs)\nP_avg ≈ 0,76 µW — Tối ưu pin UAV xanh", (16, 185, 129)),
+        ("Công suất Trung bình @ 400 Hz", "Chỉ tính 2 µs trong mỗi 2.500 µs (0,08%)\nThêm clock gating (Chung kết): P_avg ≈ 0,76 µW", (16, 185, 129)),
         ("Biên Độ Thời Gian (Timing Margin)", "SS 100°C 1,6V: fmax = 31,99 MHz (>3×)\nTT 25°C 1,8V: fmax = 65,93 MHz (>6,5×)", (234, 128, 48)),
     ]
     for i, (t, body, col) in enumerate(cards):
@@ -414,6 +421,9 @@ def render_scene_6(local_t: float, dur: float, global_t: float, total_dur: float
     return im
 
 
+# ------------------------------------------------------------------------------------------------
+# Thoi luong co so cua tung canh (giay). Canh thuc te = max(co so, do dai loi binh + dem 0,8 s);
+# hoat anh trong canh duoc keo gian theo ti le de van khop voi loi binh.
 SCENES = [
     (15.0, render_scene_1),
     (17.0, render_scene_2),
@@ -422,7 +432,6 @@ SCENES = [
     (18.0, render_scene_5),
     (12.0, render_scene_6),
 ]
-
 
 def apply_fade(img: Image.Image, local_t: float, dur: float, fade_sec=0.45) -> Image.Image:
     # Keep frame 0 full brightness so PowerPoint uses a crisp non-black poster frame
@@ -438,76 +447,350 @@ def apply_fade(img: Image.Image, local_t: float, dur: float, fade_sec=0.45) -> I
     return Image.blend(Image.new("RGB", img.size, (11, 20, 35)), img, factor)
 
 
-def build_video(out_mp4: str, save_samples_dir: str | None = None) -> None:
+VOICE = "vi-VN-HoaiMyNeural"
+VOICE_RATE = "+15%"
+SR = 44100
+LEAD_SEC, GAP_SEC, TAIL_SEC = 0.5, 0.3, 0.8
+MUSIC_DB_BELOW_VOICE = 22.0
+MAX_TOTAL_SEC = 165.0
+INTRO_MAX_SEC = 20.0
+
+# Moi cau: (phu de hien tren man hinh, cau doc cho TTS). None = doc dung nhu phu de.
+NARRATION = [
+    [  # Canh 1 - Mo dau & Thanh pho Xanh
+        ("Xin chào Ban Giám khảo. Chúng em là nhóm FPOLY UAV, FPT Polytechnic Đà Nẵng.", None),
+        ("Drone của nhóm phục vụ Thành phố Xanh: giám sát không khí, lập bản đồ cây xanh, phát hiện sớm cháy rừng Sơn Trà và kiểm tra điện mặt trời.", None),
+        ("Chúng em biến bộ điều khiển bay PID 3 trục đang chạy trên STM32 thành một vi mạch chuyên dụng.",
+         "Chúng em biến bộ điều khiển bay PID ba trục đang chạy trên STM32 thành một vi mạch chuyên dụng."),
+        ("Mỗi vòng điều khiển chỉ mất 2,0 µs và 1,485 nJ — tiết kiệm khoảng 1.480 lần năng lượng so với vi điều khiển.",
+         "Mỗi vòng điều khiển chỉ mất hai micro giây và một phẩy bốn tám lăm nano jun, tiết kiệm khoảng một nghìn bốn trăm tám mươi lần năng lượng so với vi điều khiển."),
+    ],
+    [  # Canh 2 - Kien truc
+        ("Nguyên mẫu hiện tại: ESP32 lo cảm biến và AI, STM32 tính PID mất 18,5 µs và 118,8 mW.",
+         "Hiện nay ESP32 lo cảm biến và AI, còn STM32 tính PID mất mười tám micro giây rưỡi và gần một trăm hai mươi mi li oát."),
+        ("Chip của nhóm thay phần PID đó, giải phóng vi điều khiển cho GPS, telemetry và trợ lý AI.", None),
+        ("Hằng số dt = 2,5 ms được gộp sẵn vào hệ số, nên mạch không cần bộ chia.",
+         "Hằng số thời gian hai phẩy năm mi li giây được gộp sẵn vào hệ số, nên mạch không cần bộ chia."),
+        ("Một bộ nhân 11×23 bit dùng chung, tính lần lượt roll, pitch, yaw; FSM 8 trạng thái điều phối.",
+         "Một bộ nhân mười một nhân hai mươi ba bit dùng chung cho cả ba trục, do máy trạng thái tám bước điều phối."),
+        ("Cả 3 trục và bộ trộn X-frame xong trong đúng 20 chu kỳ clock.",
+         "Cả ba trục và bộ trộn động cơ xong trong đúng hai mươi chu kỳ xung nhịp."),
+    ],
+    [  # Canh 3 - Kiem thu
+        ("Golden model Python sinh 16.000 mẫu kiểm thử từ 7 kịch bản bay.",
+         "Mô hình Python sinh mười sáu nghìn mẫu kiểm thử từ bảy kịch bản bay."),
+        ("Testbench so từng bit cả 7 đầu ra: PASS 16.000/16.000 mẫu, không lệch một bit.",
+         "Testbench so từng bit cả bảy đầu ra: đạt mười sáu nghìn trên mười sáu nghìn mẫu, không lệch một bit nào."),
+        ("Cố ý sửa sai 1 đáp án: testbench bắt đúng FAIL 1/16000.",
+         "Khi cố ý sửa sai một đáp án, testbench bắt đúng một lỗi."),
+        ("Cấu hình B lệch góc tối đa 0,110°, nhỏ hơn nhiễu cảm biến IMU 0,3°.",
+         "Cấu hình B lệch góc bay tối đa không phẩy một một độ, nhỏ hơn nhiễu cảm biến không phẩy ba độ."),
+        ("Giản đồ sóng: từ sample_valid đến out_valid đúng 20 nhịp — 2,0 µs tại 10 MHz.",
+         "Từ lúc nhận mẫu đến lúc có kết quả là đúng hai mươi nhịp, tức hai micro giây ở mười mê ga héc."),
+    ],
+    [  # Canh 4 - Thiet ke vat ly
+        ("Thiết kế vật lý chạy bằng LibreLane 3.0.17 trên công nghệ SkyWater 130 nm.",
+         "Thiết kế vật lý được chạy bằng LibreLane trên công nghệ SkyWater một trăm ba mươi nanomet."),
+        ("Chip spi_pid_wrapper rộng 0,171 mm², gồm 9.219 cell (22.459 GE) và chỉ 8 chân tín hiệu.",
+         "Chip hoàn chỉnh rộng không phẩy một bảy một mi li mét vuông, gồm chín nghìn hai trăm mười chín cell, và chỉ tám chân tín hiệu."),
+        ("Magic DRC và KLayout DRC đều bằng 0; Netgen LVS: Circuits match uniquely.",
+         "Kiểm tra luật vẽ bằng Magic và KLayout đều không có lỗi; kiểm tra LVS bằng Netgen khớp hoàn toàn."),
+        ("Antenna 0 vi phạm; timing đạt trên cả 9 góc PVT, fmax 65,93 MHz ở điều kiện thường.",
+         "Không vi phạm antenna, timing đạt ở cả chín góc PVT, tần số tối đa gần sáu mươi sáu mê ga héc ở điều kiện thường."),
+        ("Cận cảnh: các hàng standard cell, lưới nguồn Met4/Met5 và 47.706 via.",
+         "Cận cảnh là các hàng cell chuẩn, lưới nguồn kim loại bốn và năm, cùng gần bốn mươi tám nghìn via."),
+    ],
+    [  # Canh 5 - So sanh PPA
+        ("So sánh năng lượng mỗi vòng 3 trục: STM32 tốn 2.197,8 nJ.",
+         "So sánh năng lượng cho mỗi vòng ba trục: STM32 tốn hai nghìn một trăm chín mươi tám nano jun."),
+        ("FPGA Artix-7 của Hassan và cộng sự: 10,50 nJ; ASIC 180 nm của Lee và cộng sự: 3,36 nJ.",
+         "FPGA của Hassan tốn mười phẩy năm nano jun, chip một trăm tám mươi nanomet của Lee tốn ba phẩy ba sáu."),
+        ("Chip của nhóm: 1,485 nJ/loop, công suất 0,742 mW tại 10 MHz.",
+         "Chip của nhóm chỉ tốn một phẩy bốn tám lăm nano jun, công suất không phẩy bảy bốn hai mi li oát ở mười mê ga héc."),
+        ("Biên thời gian rộng: góc chậm nhất vẫn chạy 31,99 MHz, gấp hơn 3 lần yêu cầu.",
+         "Biên thời gian rất rộng: ở góc chậm nhất chip vẫn chạy được ba mươi hai mê ga héc, gấp hơn ba lần yêu cầu."),
+    ],
+    [  # Canh 6 - Tong ket
+        ("Tóm lại: RTL hoàn chỉnh, PASS bit-exact, có GDSII sạch DRC và LVS.",
+         "Tóm lại, nhóm đã có mạch RTL hoàn chỉnh, kiểm thử khớp từng bit, và file GDSII sạch lỗi DRC và LVS."),
+        ("Vòng Chung kết: nạp lõi lên FPGA, nối SPI với drone thật để bay Hardware-in-the-Loop.",
+         "Ở vòng Chung kết, nhóm sẽ nạp lõi lên FPGA và nối SPI với drone thật để bay thử phần cứng trong vòng lặp."),
+        ("Xin cảm ơn Ban Giám khảo!", None),
+    ],
+]
+INTRO_NARRATION = [
+    ("Nhóm FPOLY UAV cùng drone nguyên mẫu đã bay thử thuật toán PID.", None),
+]
+
+FONT_SUB = load_font(FONT_SB, 30)
+
+
+# --------------------------------------------------------------------------------- am thanh ----
+def tts_all(sentences, tmp_dir):
+    """Sinh mp3 cho tung cau bang edge-tts (thu lai 3 lan neu loi mang)."""
+    import asyncio
+    import edge_tts
+
+    async def one(idx, text):
+        out = os.path.join(tmp_dir, f"vo_{idx:03d}.mp3")
+        for attempt in range(3):
+            try:
+                await edge_tts.Communicate(text, VOICE, rate=VOICE_RATE).save(out)
+                if os.path.getsize(out) > 1000:
+                    return out
+            except Exception as e:  # noqa: BLE001
+                print(f"  TTS loi cau {idx} (lan {attempt + 1}): {e}")
+            await asyncio.sleep(1.5)
+        raise RuntimeError(f"edge-tts that bai o cau {idx}: {text}")
+
+    async def run():
+        sem = asyncio.Semaphore(4)
+
+        async def guarded(i, t):
+            async with sem:
+                return await one(i, t)
+        return await asyncio.gather(*(guarded(i, t) for i, t in enumerate(sentences)))
+
+    return asyncio.run(run())
+
+
+def decode_audio(path, max_sec=None):
+    import numpy as np
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", path]
+    if max_sec:
+        cmd += ["-t", f"{max_sec:.3f}"]
+    cmd += ["-f", "f32le", "-ac", "2", "-ar", str(SR), "-"]
+    r = subprocess.run(cmd, capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        return np.zeros((0, 2), dtype=np.float32)
+    return np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, 2).copy()
+
+
+def synth_music(n, seed=7):
+    """Nen ambient: hop am pad sine em (Am-F-C-G), doi hop am moi 8 s, fade vao/ra."""
+    import numpy as np
+    t = np.arange(n) / SR
+    chords = [(220.0, 261.63, 329.63), (174.61, 220.0, 261.63), (196.0, 261.63, 329.63), (196.0, 246.94, 293.66)]
+    seg = 8.0
+    out = np.zeros((n, 2), dtype=np.float64)
+    rng = np.random.default_rng(seed)
+    for k in range(int(n / SR / seg) + 2):
+        center = k * seg + seg / 2
+        env = np.clip(1 - np.abs((t - center) / (seg / 2 + 1.5)), 0, 1) ** 1.5
+        if not env.any():
+            continue
+        for f in chords[k % 4]:
+            ph = rng.uniform(0, 2 * np.pi)
+            for ch, det in ((0, 0.998), (1, 1.002)):
+                out[:, ch] += env * (np.sin(2 * np.pi * f * det * t + ph) + 0.25 * np.sin(4 * np.pi * f * det * t + ph))
+    out += 0.4 * (np.sin(2 * np.pi * 110.0 * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.05 * t)))[:, None]
+    fade_in, fade_out = int(2.0 * SR), int(3.0 * SR)
+    out[:fade_in] *= np.linspace(0, 1, fade_in)[:, None]
+    out[-fade_out:] *= np.linspace(1, 0, fade_out)[:, None]
+    return out.astype(np.float32)
+
+
+def write_wav(path, data):
+    import wave
+    import numpy as np
+    pcm = (np.clip(data, -1, 1) * 32767).astype("<i2")
+    with wave.open(path, "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(pcm.tobytes())
+
+
+# ------------------------------------------------------------------------------------ phu de ----
+def draw_subtitle(img: Image.Image, text: str) -> Image.Image:
+    base = img.convert("RGBA")
+    overlay = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+    max_w = 1560
+    words, lines, line = text.split(" "), [], ""
+    for w in words:
+        cand = w if not line else f"{line} {w}"
+        if d.textlength(cand, font=FONT_SUB) <= max_w:
+            line = cand
+        else:
+            lines.append(line)
+            line = w
+    if line:
+        lines.append(line)
+    lines = lines[:2]
+    lh = 42
+    box_h = 26 + lh * len(lines)
+    y1 = H - 72
+    y0 = y1 - box_h
+    bw = int(max(d.textlength(l_, font=FONT_SUB) for l_ in lines)) + 64
+    x0 = (W - bw) // 2
+    d.rounded_rectangle([x0, y0, x0 + bw, y1], radius=12, fill=(8, 12, 22, 190))
+    for i, l_ in enumerate(lines):
+        d.text((W // 2, y0 + 13 + i * lh + lh // 2), l_, font=FONT_SUB, fill=(255, 255, 255, 255), anchor="mm")
+    return Image.alpha_composite(base, overlay).convert("RGB")
+
+
+def draw_intro_overlay() -> Image.Image:
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    d.rounded_rectangle([60, 60, 1240, 210], radius=16, fill=(11, 20, 35, 200), outline=(234, 128, 48, 255), width=3)
+    d.text((92, 80), "NHÓM FPOLY UAV — RESHAPE LAB", font=FONTS["h2"], fill=(246, 173, 85, 255))
+    d.text((92, 136), "FPT Polytechnic Đà Nẵng · Drone nguyên mẫu & vi mạch PID spi_pid_wrapper (Sky130A)", font=FONTS["body"], fill=(226, 232, 240, 255))
+    return ov
+
+
+def iter_clip_frames(path, dur):
+    """Doc clip that, scale/pad ve 1920x1080 @ FPS; het clip thi giu khung cuoi."""
+    cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-i", path, "-t", f"{dur:.3f}", "-vf",
+           f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x0b1423,fps={FPS}",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    n = int(round(dur * FPS))
+    last = Image.new("RGB", (W, H), (11, 20, 35))
+    for _ in range(n):
+        buf = proc.stdout.read(W * H * 3)
+        if buf and len(buf) == W * H * 3:
+            last = Image.frombytes("RGB", (W, H), buf)
+        yield last
+    proc.stdout.close()
+    proc.wait()
+
+
+# ------------------------------------------------------------------------------------ dung ----
+def build_video(out_mp4: str, save_samples_dir: str | None = None, real_clip: str | None = None, crf: int = 23) -> None:
+    import shutil
+    import tempfile
+    import numpy as np
+
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
-    total_dur = sum(d for d, _ in SCENES)
-    cmd = [
-        ffmpeg_exe,
-        "-y",
-        "-f", "rawvideo",
-        "-vcodec", "rawvideo",
-        "-pix_fmt", "rgb24",
-        "-s", f"{W}x{H}",
-        "-r", str(FPS),
-        "-i", "-",
-        "-f", "lavfi",
-        "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-        "-shortest",
-        "-c:v", "libx264",
-        "-preset", "fast",
-        "-crf", "22",
-        "-pix_fmt", "yuv420p",
-        "-c:a", "aac",
-        "-b:a", "96k",
-        "-movflags", "+faststart",
-        out_mp4,
-    ]
-    print(f"Encoding {total_dur:.1f}s ({int(total_dur * FPS)} frames) -> {out_mp4}")
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    assert proc.stdin is not None
+    tmp = tempfile.mkdtemp(prefix="fpoly_vo_")
+    try:
+        groups = ([INTRO_NARRATION] if real_clip else []) + NARRATION
+        flat = [(gi, sub, spoken or sub) for gi, g in enumerate(groups) for sub, spoken in g]
+        print(f"edge-tts ({VOICE}): {len(flat)} cau ...")
+        mp3s = tts_all([sp for _, _, sp in flat], tmp)
+        clips = [decode_audio(p) for p in mp3s]
 
-    if save_samples_dir:
-        os.makedirs(save_samples_dir, exist_ok=True)
+        # ---- timeline: (ten, dur, base_dur, fn) + phu de (start, end, text) tuyet doi
+        timeline, cues, voice_parts = [], [], []
+        t_scene = 0.0
+        ci = 0
+        intro_len = 0.0
+        if real_clip:
+            _, clip_secs = imageio_ffmpeg.count_frames_and_secs(real_clip)
+            intro_len = min(INTRO_MAX_SEC, clip_secs)
+        bases = ([("intro", intro_len, None)] if real_clip else []) + [(f"s{i + 1}", d_, fn) for i, (d_, fn) in enumerate(SCENES)]
+        for gi, (name, base, fn) in enumerate(bases):
+            t = LEAD_SEC
+            while ci < len(flat) and flat[ci][0] == gi:
+                a = clips[ci]
+                start = t_scene + t
+                cues.append((start, start + len(a) / SR, flat[ci][1]))
+                voice_parts.append((start, a))
+                t += len(a) / SR + GAP_SEC
+                ci += 1
+            dur = max(base, t - GAP_SEC + TAIL_SEC)
+            dur = int(np.ceil(dur * FPS)) / FPS
+            timeline.append((name, dur, base if base else dur, fn))
+            t_scene += dur
+        total_dur = t_scene
+        print("Thoi luong canh: " + ", ".join(f"{n}={d_:.1f}s" for n, d_, _, _ in timeline) + f" | tong {total_dur:.1f}s")
+        if total_dur > MAX_TOTAL_SEC:
+            print(f"CANH BAO: tong {total_dur:.1f}s vuot {MAX_TOTAL_SEC:.0f}s")
 
-    global_frame = 0
-    for s_idx, (dur, fn) in enumerate(SCENES, start=1):
-        n_frames = int(round(dur * FPS))
-        cached_key = None
-        cached_frame = None
-        for f_idx in range(n_frames):
-            local_t = f_idx / FPS
-            global_t = global_frame / FPS
+        # ---- am thanh: giong doc + nhac nen (-22 dB so voi giong) [+ tieng clip that]
+        n_tot = int(round(total_dur * SR))
+        voice = np.zeros((n_tot, 2), dtype=np.float32)
+        for start, a in voice_parts:
+            s0 = int(start * SR)
+            e0 = min(n_tot, s0 + len(a))
+            voice[s0:e0] += a[: e0 - s0]
+        if real_clip:
+            ca = decode_audio(real_clip, intro_len)
+            m = min(len(ca), n_tot)
+            voice[:m] += 0.35 * ca[:m]
+        active = voice[np.abs(voice).max(axis=1) > 1e-3]
+        v_rms = float(np.sqrt(np.mean(active ** 2))) if len(active) else 0.1
+        music = synth_music(n_tot)
+        m_rms = float(np.sqrt(np.mean(music ** 2))) or 1.0
+        music *= (v_rms * 10 ** (-MUSIC_DB_BELOW_VOICE / 20)) / m_rms
+        voice_wav, music_wav = os.path.join(tmp, "voice.wav"), os.path.join(tmp, "music.wav")
+        write_wav(voice_wav, voice)
+        write_wav(music_wav, music)
 
-            # Quantize state key so static intervals reuse rendered PIL image
-            if s_idx == 1:
-                state_key = ("s1", round(local_t, 2) if local_t < 1.65 else "static", f_idx // 6)
-            elif s_idx == 2:
-                state_key = ("s2", 0 if local_t < 8.5 else 1, f_idx // 6)
-            elif s_idx == 3:
-                state_key = ("s3", min(11, int(local_t / 0.85) + 2), 0 if local_t < 8.5 else 1, local_t > 7.5, f_idx // 6)
-            elif s_idx == 4:
-                state_key = ("s4", round(local_t, 2) if 2.0 <= local_t < 13.0 else ("pre" if local_t < 2.0 else "zoom"), min(7, int(local_t / 0.7)), f_idx // 6)
-            elif s_idx == 5:
-                state_key = ("s5", round(local_t, 2) if local_t < 2.25 else "static", f_idx // 6)
-            else:
-                state_key = ("s6", f_idx // 6)
+        cmd = [
+            ffmpeg_exe, "-y", "-v", "warning",
+            "-f", "rawvideo", "-vcodec", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+            "-i", voice_wav, "-i", music_wav,
+            "-filter_complex",
+            "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+            "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100[a]",
+            "-map", "0:v", "-map", "[a]",
+            "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+            "-movflags", "+faststart", out_mp4,
+        ]
+        print(f"Encoding {total_dur:.1f}s ({int(round(total_dur * FPS))} frames) -> {out_mp4}")
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+        assert proc.stdin is not None
+        if save_samples_dir:
+            os.makedirs(save_samples_dir, exist_ok=True)
 
-            if state_key != cached_key or cached_frame is None:
-                cached_frame = fn(local_t, dur, global_t, total_dur)
-                cached_key = state_key
+        def cue_at(gt):
+            for k, (a, b, _) in enumerate(cues):
+                if a - 0.05 <= gt <= b + 0.25:
+                    return k
+            return -1
 
-            frame = cached_frame
-            if (s_idx > 1 or f_idx > 0) and (local_t < 0.35 or local_t > dur - 0.35):
-                frame = apply_fade(frame, local_t, dur, fade_sec=0.35)
-            if save_samples_dir and f_idx == n_frames // 2:
-                frame.save(os.path.join(save_samples_dir, f"video_scene_{s_idx}.png"))
-            proc.stdin.write(frame.tobytes())
-            global_frame += 1
+        global_frame = 0
+        for s_idx, (name, dur, base, fn) in enumerate(timeline):
+            n_frames = int(round(dur * FPS))
+            scale = base / dur
+            cached_key, cached_frame = None, None
+            if name == "intro":
+                ov = draw_intro_overlay()
+                frames = iter_clip_frames(real_clip, dur)
+            for f_idx in range(n_frames):
+                local_t = f_idx / FPS
+                global_t = global_frame / FPS
+                cue = cue_at(global_t)
+                if name == "intro":
+                    fr = Image.alpha_composite(next(frames).convert("RGBA"), ov).convert("RGB")
+                    frame = draw_subtitle(fr, cues[cue][2]) if cue >= 0 else fr
+                else:
+                    vt = local_t * scale          # thoi gian hoat anh (keo gian theo loi binh)
+                    sn = int(name[1:])
+                    if sn == 1:
+                        key = ("s1", round(vt, 2) if vt < 1.65 else "static")
+                    elif sn == 2:
+                        key = ("s2", 0 if vt < 8.5 else 1)
+                    elif sn == 3:
+                        key = ("s3", min(11, int(vt / 0.85) + 2), 0 if vt < 8.5 else 1, vt > 7.5)
+                    elif sn == 4:
+                        key = ("s4", round(vt, 2) if 2.0 <= vt < 13.0 else ("pre" if vt < 2.0 else "zoom"), min(7, int(vt / 0.7)))
+                    elif sn == 5:
+                        key = ("s5", round(vt, 2) if vt < 2.25 else "static")
+                    else:
+                        key = ("s6",)
+                    key = key + (f_idx // 6, cue)
+                    if key != cached_key or cached_frame is None:
+                        fr = fn(vt, base, global_t, total_dur)
+                        cached_frame = draw_subtitle(fr, cues[cue][2]) if cue >= 0 else fr
+                        cached_key = key
+                    frame = cached_frame
+                if (s_idx > 0 or f_idx > 0) and (local_t < 0.35 or local_t > dur - 0.35):
+                    frame = apply_fade(frame, local_t, dur, fade_sec=0.35)
+                if save_samples_dir and f_idx == n_frames // 2:
+                    frame.save(os.path.join(save_samples_dir, f"video_{name}.png"))
+                proc.stdin.write(frame.tobytes())
+                global_frame += 1
 
-    proc.stdin.close()
-    ret = proc.wait()
-    if ret != 0:
-        raise RuntimeError(f"ffmpeg exited with code {ret}")
+        proc.stdin.close()
+        ret = proc.wait()
+        if ret != 0:
+            raise RuntimeError(f"ffmpeg exited with code {ret}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     size_mb = os.path.getsize(out_mp4) / (1024 * 1024)
     print(f"Done! Wrote {out_mp4} ({size_mb:.2f} MB)")
 
@@ -516,8 +799,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=OUT_MP4)
     parser.add_argument("--save-samples", default=None)
+    parser.add_argument("--real-drone-clip", default=None,
+                        help="clip .mp4 quay doi thi + drone that (15-20 s), chen lam canh mo dau truoc Canh 1")
+    parser.add_argument("--crf", type=int, default=23)
     args = parser.parse_args()
-    build_video(args.out, args.save_samples)
+    if args.real_drone_clip and not os.path.isfile(args.real_drone_clip):
+        sys.exit(f"Khong tim thay clip: {args.real_drone_clip}")
+    build_video(args.out, args.save_samples, args.real_drone_clip, args.crf)
 
 
 if __name__ == "__main__":

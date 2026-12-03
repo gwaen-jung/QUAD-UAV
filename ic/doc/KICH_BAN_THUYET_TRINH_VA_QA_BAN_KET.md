@@ -58,7 +58,7 @@
 #### **Slide 7 & Slide 8 — So sánh PPA, FoM & Kết quả Vật lý SkyWater 130 nm GDSII (5:40 – 6:50 | Người nói: Thành viên 2)**
 > *"Tuân thủ chuẩn trình bày của Ban Tổ chức, nhóm đặt thiết kế cạnh MCU thực tế trên Drone và các kiến trúc đã công bố, quy đổi về cùng chỉ số **FoM = Năng lượng tiêu thụ trên mỗi vòng lặp điều khiển 3 trục (nJ/loop)**:  
 > - Kết quả **Post-Layout thật trên công nghệ SkyWater 130 nm (`sky130A`)**: chip hoàn chỉnh 8 chân `spi_pid_wrapper` có diện tích Die **`0,171 mm²` (`171.260 µm²`, `9.219` cells, `22.459 GE`)**, đạt tốc độ cực đại **`65,93 MHz`** ở góc chuẩn `TT 25°C` (`31,99 MHz` ở góc xấu nhất `SS 100°C`), công suất ở `10 MHz` là **`0,7424 mW`** (`Internal 0,558 mW`, `Switching 0,184 mW`, `Leakage 169,4 nW`).  
-> - Tính ra **`FoM = 0,7424 mW × 2,0 µs = 1,485 nJ/loop`** — **tiết kiệm ~1.480 lần** so với **STM32F103C8 (`2.197,8 nJ/loop`)**! Ở tần số bay 400 Hz (`Duty Cycle 0,08%`), công suất trung bình chỉ khoảng **`0,76 µW`**.  
+> - Tính ra **`FoM = 0,7424 mW × 2,0 µs = 1,485 nJ/loop`** — **tiết kiệm ~1.480 lần** so với **STM32F103C8 (`2.197,8 nJ/loop`)**! Ở tần số bay 400 Hz (`Duty Cycle 0,08%`), khi tích hợp thêm Clock Gating (ICG) cho vòng chung kết, công suất trung bình giảm xuống còn khoảng **`0,76 µW`**.  
 > - Quan trọng nhất là toàn bộ kiểm định vật lý chuẩn bị Tape-out đều đạt tuyệt đối: **Magic DRC = 0 lỗi, KLayout DRC (257 quy tắc) = 0 lỗi, Netgen LVS = Circuits match uniquely (`7.003` devices / `7.000` nets), Antenna = 0 và 9/9 PVT corners không vi phạm Timing**."*
 
 #### **Slide 9 & Slide 10 & Slide 11 — Kiểm thử 16.000 Mẫu, Video Demo & Kịch bản Live Demo A-B-C (6:50 – 8:40 | Người nói: Thành viên 3)**
@@ -131,7 +131,7 @@
     $$E_{\text{loop, MCU}} = 118,8\,\text{mW} \times 18,5\,\mu\text{s} = 2197,8\,\text{nJ}$$
   - Với **Chip `spi_pid_wrapper` (`sky130A` Post-Layout)** ở 10 MHz (số đo OpenSTA tại góc `FF 1,95 V`: $P_{\text{active}} = 0,7424\,\text{mW}$ gồm `0,5578 mW` Internal + `0,1844 mW` Switching + `169,45 nW` Leakage), thời gian tính đúng 20 chu kỳ là $T_{\text{exec}} = 2,0\,\mu\text{s}$:
     $$E_{\text{loop, ASIC}} = 0,7424\,\text{mW} \times 2,0\,\mu\text{s} = \mathbf{1,485\,\text{nJ}}$$
-    *(Tiết kiệm **~1.480 lần** so với STM32F103C8! Ở chu kỳ IMU 400 Hz, công suất trung bình chỉ $0,7424\,\text{mW} \times 0,08\% + 0,169\,\mu\text{W} \approx 0,76\,\mu\text{W}$).*
+    *(Tiết kiệm **~1.480 lần** so với STM32F103C8! Ở chu kỳ IMU 400 Hz, nếu tích hợp thêm Clock Gating để tắt clock 99,92% thời gian rảnh, công suất trung bình giảm xuống còn $0,7424\,\text{mW} \times 0,08\% + 0,169\,\mu\text{W} \approx 0,76\,\mu\text{W}$; ở bản RTL hiện tại chưa có ICG thì chỉ số `1,485 nJ/loop` vẫn phản ánh đúng năng lượng phần tính toán).*
 
 #### **Câu 11: Khi so sánh thiết kế của nhóm (ví dụ trên PDK 180 nm) với một bài báo dùng tiến trình 130 nm hoặc 65 nm, nhóm quy đổi (Normalize) như thế nào?**
 - **Trả lời (TV2):** Nhóm áp dụng chuẩn **CMOS Technology Scaling Normalization**:
