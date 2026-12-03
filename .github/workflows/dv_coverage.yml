@@ -1,0 +1,246 @@
+name: DV Coverage & Fault Injection
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ic/rtl/**"
+      - "ic/tb/**"
+      - ".github/workflows/dv_coverage.yml"
+
+jobs:
+  dv-coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install EDA & coverage tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog verilator lcov python3
+
+      - name: Prepare report directory & record tool versions
+        run: |
+          mkdir -p dv_reports/annotated
+          {
+            echo "=== Tool Versions ==="
+            iverilog -V | head -n 3
+            verilator --version
+            python3 --version
+          } | tee dv_reports/tool_versions.txt
+
+      - name: Icarus Verilog compile & bit-exact simulation
+        run: |
+          set -o pipefail
+          iverilog -g2012 -Wall -I ic/rtl -o /tmp/sim_pid.vvp \
+            ic/rtl/pid_ctrl.v ic/tb/tb_pid_ctrl.v 2>&1 | tee dv_reports/iverilog_pid_compile.log
+          vvp /tmp/sim_pid.vvp +VEC=ic/tb/vectors.txt 2>&1 | tee dv_reports/iverilog_pid_sim.log
+
+          iverilog -g2012 -Wall -I ic/rtl -o /tmp/sim_spi.vvp \
+            ic/rtl/pid_ctrl.v ic/rtl/spi_pid_wrapper.v ic/tb/tb_spi_pid_wrapper.v 2>&1 | tee dv_reports/iverilog_spi_compile.log
+          vvp /tmp/sim_spi.vvp +VEC=ic/tb/vectors.txt +N=500 2>&1 | tee dv_reports/iverilog_spi_sim.log
+
+      - name: Run 3-Case Fault Injection on temporary vector copies
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+
+          src = pathlib.Path("ic/tb/vectors.txt").read_text().splitlines()
+          cases = [
+              {
+                  "id": "FI-1",
+                  "desc": "Corrupt m1 (+1) at vector line 2 (index 1, col 12) -> Core PID",
+                  "line_idx": 1,
+                  "col_idx": 12,
+                  "delta": 1,
+                  "sim": "/tmp/sim_pid.vvp",
+                  "extra_args": [],
+                  "vec": "/tmp/vec_fi1.txt",
+              },
+              {
+                  "id": "FI-2",
+                  "desc": "Corrupt mix_yaw (+1) at vector line 5001 (index 5000, col 11) -> Core PID",
+                  "line_idx": 5000,
+                  "col_idx": 11,
+                  "delta": 1,
+                  "sim": "/tmp/sim_pid.vvp",
+                  "extra_args": [],
+                  "vec": "/tmp/vec_fi2.txt",
+              },
+              {
+                  "id": "FI-3",
+                  "desc": "Corrupt m4 (-1) at vector line 11 (index 10, col 15) -> SPI Wrapper (+N=50)",
+                  "line_idx": 10,
+                  "col_idx": 15,
+                  "delta": -1,
+                  "sim": "/tmp/sim_spi.vvp",
+                  "extra_args": ["+N=50"],
+                  "vec": "/tmp/vec_fi3.txt",
+              },
+          ]
+
+          logs = ["=== 3-CASE FAULT INJECTION PROOF ==="]
+          all_caught = True
+          for c in cases:
+              lines = list(src)
+              cols = lines[c["line_idx"]].split()
+              orig = int(cols[c["col_idx"]])
+              mutated = orig + c["delta"]
+              cols[c["col_idx"]] = str(mutated)
+              lines[c["line_idx"]] = " ".join(cols)
+              pathlib.Path(c["vec"]).write_text("\n".join(lines) + "\n")
+
+              cmd = ["vvp", c["sim"], f"+VEC={c['vec']}"] + c["extra_args"]
+              res = subprocess.run(cmd, capture_output=True, text=True)
+              out = (res.stdout + res.stderr).strip()
+              caught = ("FAIL" in out) or (res.returncode != 0)
+              if not caught:
+                  all_caught = False
+              logs.append(f"\n--- {c['id']}: {c['desc']} ---")
+              logs.append(f"Original val={orig}, Mutated val={mutated}")
+              logs.append(f"Exit code: {res.returncode}, Caught by TB: {caught}")
+              logs.append(out)
+
+          pathlib.Path("dv_reports/fault_injection.log").write_text("\n".join(logs) + "\n")
+          print("\n".join(logs))
+          if not all_caught:
+              sys.exit("ERROR: At least one injected fault was NOT caught by testbench!")
+          PY
+
+      - name: Verilator compile, simulate with coverage, merge & annotate
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/run_pid /tmp/run_spi
+
+          verilator --binary --timing --trace --coverage -Wno-fatal --timescale 1ns/1ps \
+            -Iic/rtl --top-module tb_pid_ctrl --Mdir /tmp/obj_pid \
+            ic/rtl/pid_ctrl.v ic/tb/tb_pid_ctrl.v 2>&1 | tee dv_reports/verilator_pid_compile.log
+
+          (cd /tmp/run_pid && /tmp/obj_pid/Vtb_pid_ctrl +VEC="$GITHUB_WORKSPACE/ic/tb/vectors.txt") \
+            2>&1 | tee dv_reports/verilator_pid_sim.log
+
+          verilator --binary --timing --trace --coverage -Wno-fatal --timescale 1ns/1ps \
+            -Iic/rtl --top-module tb_spi_pid_wrapper --Mdir /tmp/obj_spi \
+            ic/rtl/pid_ctrl.v ic/rtl/spi_pid_wrapper.v ic/tb/tb_spi_pid_wrapper.v 2>&1 | tee dv_reports/verilator_spi_compile.log
+
+          (cd /tmp/run_spi && /tmp/obj_spi/Vtb_spi_pid_wrapper +VEC="$GITHUB_WORKSPACE/ic/tb/vectors.txt" +N=500) \
+            2>&1 | tee dv_reports/verilator_spi_sim.log
+
+          verilator_coverage --write dv_reports/merged.dat \
+            /tmp/run_pid/coverage.dat /tmp/run_spi/coverage.dat
+          verilator_coverage --write-info dv_reports/merged.info dv_reports/merged.dat
+          verilator_coverage --annotate dv_reports/annotated --annotate-all dv_reports/merged.dat
+
+      - name: Summarize Verilator line, toggle & point coverage per RTL file
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          dat_text = pathlib.Path("dv_reports/merged.dat").read_text(errors="replace")
+          info_text = pathlib.Path("dv_reports/merged.info").read_text(errors="replace")
+
+          # Parse LCOV info for Line Coverage (DA records)
+          lcov = {}
+          cur_sf = None
+          for line in info_text.splitlines():
+              if line.startswith("SF:"):
+                  cur_sf = line[3:].strip()
+                  lcov.setdefault(cur_sf, {"da": {}})
+              elif line.startswith("DA:") and cur_sf:
+                  parts = line[3:].split(",")
+                  ln = int(parts[0])
+                  cnt = int(parts[1])
+                  lcov[cur_sf]["da"][ln] = lcov[cur_sf]["da"].get(ln, 0) + cnt
+              elif line.strip() == "end_of_record":
+                  cur_sf = None
+
+          # Parse Verilator coverage.dat points (C '<metadata>' <count>)
+          # Format: C '<kv pairs separated by \x01>' <count>
+          points = {}
+          for raw in dat_text.splitlines():
+              if not raw.startswith("C '"):
+                  continue
+              m = re.match(r"^C '(.+?)'\s+(\d+)\s*$", raw)
+              if not m:
+                  continue
+              meta_str, cnt_str = m.group(1), m.group(2)
+              cnt = int(cnt_str)
+              kv = {}
+              for part in meta_str.split("\x01"):
+                  if "\x02" in part:
+                      k, v = part.split("\x02", 1)
+                      kv[k] = v
+              f = kv.get("f", "")
+              ln = int(kv.get("l", "0") or 0)
+              t = kv.get("t", "")
+              h = kv.get("h", "")
+              if "ic/rtl/" in f:
+                  points.setdefault(f, []).append({"line": ln, "type": t, "hier": h, "count": cnt, "raw": kv})
+
+          # Also inspect annotated files for exact line prefixes
+          ann_dir = pathlib.Path("dv_reports/annotated")
+          rtl_targets = ["pid_ctrl.v", "spi_pid_wrapper.v"]
+
+          out = ["=== VERILATOR COVERAGE SUMMARY ==="]
+          for tgt in rtl_targets:
+              out.append(f"\n--- File: ic/rtl/{tgt} ---")
+              # LCOV stats
+              matched_sf = [k for k in lcov if k.endswith("/" + tgt) or k.endswith("\\" + tgt) or k == tgt]
+              if matched_sf:
+                  da = lcov[matched_sf[0]]["da"]
+                  total_ln = len(da)
+                  hit_ln = sum(1 for v in da.values() if v > 0)
+                  uncov_ln = sorted([k for k, v in da.items() if v == 0])
+                  pct_ln = (100.0 * hit_ln / total_ln) if total_ln else 0.0
+                  out.append(f"Line Coverage (LCOV DA): {hit_ln}/{total_ln} ({pct_ln:.2f}%)")
+                  out.append(f"Uncovered lines (LCOV): {uncov_ln}")
+              else:
+                  out.append("Line Coverage (LCOV DA): N/A")
+
+              # Point & Toggle stats from merged.dat
+              matched_pts = []
+              for f, plist in points.items():
+                  if f.endswith("/" + tgt) or f.endswith("\\" + tgt) or f == tgt:
+                      matched_pts.extend(plist)
+              if matched_pts:
+                  by_type = {}
+                  for p in matched_pts:
+                      by_type.setdefault(p["type"], []).append(p)
+                  tot_p = len(matched_pts)
+                  hit_p = sum(1 for p in matched_pts if p["count"] > 0)
+                  out.append(f"All Coverage Points: {hit_p}/{tot_p} ({100.0*hit_p/tot_p:.2f}%)")
+                  for tp, plist in sorted(by_type.items()):
+                      hp = sum(1 for p in plist if p["count"] > 0)
+                      out.append(f"  Type '{tp}': {hp}/{len(plist)} ({100.0*hp/len(plist):.2f}%)")
+                  uncov_pts = [(p["line"], p["type"], p["hier"], p["raw"].get("o", "")) for p in matched_pts if p["count"] == 0]
+                  out.append(f"Uncovered points ({len(uncov_pts)}):")
+                  for up in uncov_pts[:60]:
+                      out.append(f"  line {up[0]} | type={up[1]} | obj={up[3]} | hier={up[2]}")
+                  if len(uncov_pts) > 60:
+                      out.append(f"  ... ({len(uncov_pts) - 60} more)")
+
+              # Check annotated file line markers
+              ann_file = ann_dir / tgt
+              if ann_file.exists():
+                  ann_lines = ann_file.read_text(errors="replace").splitlines()
+                  uncov_ann = []
+                  for idx, al in enumerate(ann_lines, 1):
+                      if al.startswith("%"):
+                          uncov_ann.append((idx, al.strip()))
+                  out.append(f"Annotated '%' uncovered lines ({len(uncov_ann)}):")
+                  for idx, txt in uncov_ann[:60]:
+                      out.append(f"  L{idx}: {txt}")
+
+          summary = "\n".join(out) + "\n"
+          pathlib.Path("dv_reports/coverage_summary.txt").write_text(summary)
+          print(summary)
+          PY
+
+      - name: Upload DV & Coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dv-coverage-reports
+          path: dv_reports/
